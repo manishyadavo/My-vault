@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MJ Yaduvanshi — Private Vault, Links &amp; Notes</title>
+  <meta name="description" content="MJ Yaduvanshi official private vault for quick useful links, personal notes, and reminders." />
+  <meta name="keywords" content="MJ Yaduvanshi, MJ Yaduvanshi Vault, MJ Yaduvanshi Portal" />
+  <meta name="author" content="MJ Yaduvanshi" />
+  <meta property="og:title" content="MJ Yaduvanshi — Private Vault" />
+  <meta property="og:description" content="MJ Yaduvanshi official private portal for useful links, notes, and reminders." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    body {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 15% 10%, rgba(99, 102, 241, 0.10) 0px, transparent 45%),
+        radial-gradient(at 85% 15%, rgba(168, 85, 247, 0.08) 0px, transparent 45%);
+    }
+    html.dark body {
+      background-color: #090d16;
+      background-image:
+        radial-gradient(at 15% 10%, rgba(99, 102, 241, 0.20) 0px, transparent 45%),
+        radial-gradient(at 85% 15%, rgba(168, 85, 247, 0.15) 0px, transparent 45%),
+        radial-gradient(at 50% 95%, rgba(14, 165, 233, 0.10) 0px, transparent 50%);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlideUp 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-200">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92vw] max-w-sm pointer-events-none"></div>
+
+  <!-- Loading Splash -->
+  <div id="view-loading" class="min-h-screen flex flex-col items-center justify-center p-6">
+    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 mb-4 animate-pulse">
+      <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
+    </div>
+    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Checking secure session...</p>
+  </div>
+
+  <!-- AUTH WRAPPER (Login / 2FA Setup / 2FA Verify) -->
+  <div id="view-auth" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <!-- Brand Header -->
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 flex items-center justify-center shadow-xl shadow-indigo-500/25 mb-3">
+          <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">MJ Yaduvanshi</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Private Links • Notes • Reminders • 2FA Protected</p>
+      </div>
+
+      <!-- Auth Card -->
+      <div class="glass-card bg-white/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl">
+
+        <!-- Error / Alert Banner -->
+        <div id="auth-alert" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs leading-relaxed font-medium"></div>
+
+        <!-- STEP A: Username & Password -->
+        <form id="form-login" class="space-y-4">
+          <div>
+            <label for="input-username" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Username</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="input-username" type="text" required autocomplete="username" placeholder="Enter your username"
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+            </div>
+          </div>
+
+          <div>
+            <label for="input-password" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="input-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+                class="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+              <button type="button" id="btn-toggle-pw" aria-label="Toggle password visibility"
+                class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-login-submit"
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2">
+            <span>Continue to 2FA</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+
+          <p class="text-[11px] text-center text-slate-400 pt-1">
+            Private access only • Max 3 active devices allowed
+          </p>
+        </form>
+
+        <!-- STEP B1: First-Time Google Authenticator Enrollment -->
+        <form id="form-mfa-enroll" class="hidden space-y-4">
+          <div class="text-center">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-[11px] font-semibold mb-2">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> One-Time 2FA Setup
+            </span>
+            <h2 class="text-base font-bold">Connect Google Authenticator</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Scan QR code or copy the Setup Key into <b>Google Authenticator</b> app (+ → Enter a setup key).
+            </p>
+          </div>
+
+          <div class="flex justify-center">
+            <img id="mfa-qr-img" src="" alt="2FA QR Code" class="w-44 h-44 rounded-2xl bg-white p-2.5 border border-slate-200 shadow-sm" />
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Setup Key (Single Phone)</div>
+              <div id="mfa-secret-text" class="text-xs font-mono font-bold truncate select-all mt-0.5"></div>
+            </div>
+            <button type="button" id="btn-copy-secret"
+              class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+              Copy
+            </button>
+          </div>
+
+          <div>
+            <label for="input-enroll-code" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Enter 6-Digit OTP from App</label>
+            <input id="input-enroll-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000"
+              class="w-full text-center tracking-[0.45em] font-mono text-lg font-bold py-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <button type="submit" id="btn-enroll-submit"
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm shadow-lg transition">
+            Verify &amp; Activate 2FA
+          </button>
+
+          <button type="button" id="btn-enroll-cancel" class="w-full py-2 text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+            Cancel &amp; Back to Login
+          </button>
+        </form>
+
+        <!-- STEP B2: Verify 6-Digit Google Authenticator OTP -->
+        <form id="form-mfa-verify" class="hidden space-y-4">
+          <div class="text-center">
+            <div class="w-11 h-11 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mb-2">
+              <i data-lucide="key-round" class="w-5 h-5"></i>
+            </div>
+            <h2 class="text-base font-bold">2-Step Verification</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Open <b>Google Authenticator</b> on your phone and enter the 6-digit code.
+            </p>
+          </div>
+
+          <div>
+            <input id="input-verify-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000"
+              class="w-full text-center tracking-[0.45em] font-mono text-xl font-bold py-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <button type="submit" id="btn-verify-submit"
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition">
+            Unlock Vault
+          </button>
+
+          <button type="button" id="btn-verify-cancel" class="w-full py-2 text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+            Back to Login
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD VIEW -->
+  <div id="view-app" class="hidden min-h-screen pb-24 sm:pb-12">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 glass-card bg-white/80 dark:bg-slate-950/75 border-b border-slate-200/70 dark:border-slate-800/80">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base font-extrabold leading-tight truncate">MJ Yaduvanshi</h1>
+            <p id="header-user-label" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">2FA Secured</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button type="button" id="btn-open-devices" title="Active Devices"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold transition">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span id="device-count-badge">1/3</span>
+          </button>
+
+          <button type="button" id="btn-theme-toggle" title="Toggle Theme" aria-label="Toggle Dark/Light Mode"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+          </button>
+
+          <button type="button" id="btn-logout" title="Log Out This Device"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Log Out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+
+      <!-- Quick Stats + Search Row -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <!-- Search Input -->
+        <div class="md:col-span-7 relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="input-search" type="search" placeholder="Search links, notes, reminders..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm transition" />
+        </div>
+
+        <!-- Mini Stats -->
+        <div class="md:col-span-5 grid grid-cols-3 gap-2">
+          <div class="px-3 py-2 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-center">
+            <div id="stat-links" class="text-base font-extrabold text-indigo-600 dark:text-indigo-400">0</div>
+            <div class="text-[10px] font-medium text-slate-500">Links</div>
+          </div>
+          <div class="px-3 py-2 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-center">
+            <div id="stat-notes" class="text-base font-extrabold text-violet-600 dark:text-violet-400">0</div>
+            <div class="text-[10px] font-medium text-slate-500">Notes</div>
+          </div>
+          <div class="px-3 py-2 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-center">
+            <div id="stat-reminders" class="text-base font-extrabold text-amber-600 dark:text-amber-400">0</div>
+            <div class="text-[10px] font-medium text-slate-500">Pending</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs + Desktop Add Button -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 w-full sm:w-auto">
+          <button type="button" data-tab="links" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="link-2" class="w-4 h-4"></i>
+            <span>Links</span>
+          </button>
+          <button type="button" data-tab="notes" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="sticky-note" class="w-4 h-4"></i>
+            <span>Notes</span>
+          </button>
+          <button type="button" data-tab="reminders" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+            <span>Reminders</span>
+          </button>
+        </div>
+
+        <button type="button" id="btn-add-primary"
+          class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25 transition shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span id="btn-add-label">Add Link</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: LINKS -->
+      <section id="panel-links" class="space-y-4">
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="links-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- TAB 2: NOTES -->
+      <section id="panel-notes" class="hidden space-y-4">
+        <div id="notes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- TAB 3: REMINDERS -->
+      <section id="panel-reminders" class="hidden space-y-4">
+        <div class="flex items-center gap-2">
+          <button type="button" data-rem-filter="pending" class="rem-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Pending</button>
+          <button type="button" data-rem-filter="done" class="rem-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Completed</button>
+          <button type="button" data-rem-filter="all" class="rem-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition">All</button>
+        </div>
+        <div id="reminders-list" class="space-y-2.5"></div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Floating Action Button -->
+    <button type="button" id="btn-fab-add" aria-label="Add Item"
+      class="sm:hidden fixed bottom-5 right-5 z-30 w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-xl shadow-indigo-600/35 flex items-center justify-center active:scale-95 transition">
+      <i data-lucide="plus" class="w-6 h-6"></i>
+    </button>
+  </div>
+
+  <!-- MODAL: ADD / EDIT LINK -->
+  <div id="modal-link" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-link-title" class="text-base font-bold">Add Useful Link</h3>
+        <button type="button" data-close-modal="modal-link" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-link" class="space-y-3.5">
+        <input type="hidden" id="link-id" />
+        <div>
+          <label for="link-title" class="block text-xs font-semibold text-slate-500 mb-1">Website / Page Name</label>
+          <input id="link-title" type="text" required placeholder="e.g., UPPSC Official Portal"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="link-url" class="block text-xs font-semibold text-slate-500 mb-1">Direct URL</label>
+          <input id="link-url" type="text" required placeholder="https://example.com/page"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="link-category" class="block text-xs font-semibold text-slate-500 mb-1">Category</label>
+          <input id="link-category" type="text" placeholder="Study, Tools, Banking, Work..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" data-quick-cat="Study" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/20 text-[11px] font-medium">Study</button>
+            <button type="button" data-quick-cat="Work" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/20 text-[11px] font-medium">Work</button>
+            <button type="button" data-quick-cat="Tools" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/20 text-[11px] font-medium">Tools</button>
+            <button type="button" data-quick-cat="Personal" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/20 text-[11px] font-medium">Personal</button>
+            <button type="button" data-quick-cat="Finance" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/20 text-[11px] font-medium">Finance</button>
+          </div>
+        </div>
+        <div>
+          <label for="link-desc" class="block text-xs font-semibold text-slate-500 mb-1">Short Note (Optional)</label>
+          <input id="link-desc" type="text" placeholder="Admit card / direct login page..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+          <input id="link-pinned" type="checkbox" class="w-4 h-4 rounded accent-indigo-600" />
+          <span>Pin to top as favorite</span>
+        </label>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" data-close-modal="modal-link" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
+          <button type="submit" id="btn-save-link" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">Save Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT NOTE -->
+  <div id="modal-note" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-note-title" class="text-base font-bold">Add Personal Note</h3>
+        <button type="button" data-close-modal="modal-note" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-note" class="space-y-3.5">
+        <input type="hidden" id="note-id" />
+        <div>
+          <label for="note-title" class="block text-xs font-semibold text-slate-500 mb-1">Title</label>
+          <input id="note-title" type="text" required placeholder="Note title..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="note-content" class="block text-xs font-semibold text-slate-500 mb-1">Details</label>
+          <textarea id="note-content" rows="5" placeholder="Write your personal info, IDs, or notes..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+        </div>
+        <div>
+          <span class="block text-xs font-semibold text-slate-500 mb-1.5">Card Accent</span>
+          <div class="flex items-center gap-2.5" id="note-color-picker">
+            <button type="button" data-color="default" class="color-swatch w-7 h-7 rounded-full bg-slate-400 ring-2 ring-offset-2 ring-offset-white dark:ring-offset-slate-900 ring-indigo-500" title="Default"></button>
+            <button type="button" data-color="blue" class="color-swatch w-7 h-7 rounded-full bg-sky-500" title="Blue"></button>
+            <button type="button" data-color="emerald" class="color-swatch w-7 h-7 rounded-full bg-emerald-500" title="Green"></button>
+            <button type="button" data-color="amber" class="color-swatch w-7 h-7 rounded-full bg-amber-500" title="Amber"></button>
+            <button type="button" data-color="rose" class="color-swatch w-7 h-7 rounded-full bg-rose-500" title="Rose"></button>
+          </div>
+          <input type="hidden" id="note-color" value="default" />
+        </div>
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+          <input id="note-pinned" type="checkbox" class="w-4 h-4 rounded accent-indigo-600" />
+          <span>Pin note to top</span>
+        </label>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" data-close-modal="modal-note" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
+          <button type="submit" id="btn-save-note" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">Save Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT REMINDER -->
+  <div id="modal-reminder" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-reminder-title" class="text-base font-bold">Add Reminder</h3>
+        <button type="button" data-close-modal="modal-reminder" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-reminder" class="space-y-3.5">
+        <input type="hidden" id="rem-id" />
+        <div>
+          <label for="rem-title" class="block text-xs font-semibold text-slate-500 mb-1">What to remember?</label>
+          <input id="rem-title" type="text" required placeholder="e.g., Fill exam form before last date"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="rem-date" class="block text-xs font-semibold text-slate-500 mb-1">Due Date (Optional)</label>
+            <input id="rem-date" type="date"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="rem-priority" class="block text-xs font-semibold text-slate-500 mb-1">Priority</label>
+            <select id="rem-priority"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" data-close-modal="modal-reminder" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
+          <button type="submit" id="btn-save-rem" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">Save Reminder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ACTIVE DEVICES (MAX 3) -->
+  <div id="modal-devices" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-bold flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-500"></i>
+          Active Devices (Max 3)
+        </h3>
+        <button type="button" data-close-modal="modal-devices" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+        Only 3 devices can stay logged in at once. Remove any device to free up a slot immediately.
+      </p>
+      <div id="devices-list" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM DELETE -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl text-center animate-in">
+      <div class="w-11 h-11 mx-auto rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mb-3">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 class="text-base font-bold mb-1">Confirm Delete</h3>
+      <p id="confirm-message" class="text-xs text-slate-500 dark:text-slate-400 mb-5">Are you sure you want to remove this item?</p>
+      <div class="flex gap-2.5">
+        <button type="button" id="btn-confirm-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
+        <button type="button" id="btn-confirm-ok" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION (Connected to your private Supabase project)
+    // =========================================================================
+    const SUPABASE_URL = 'https://mshzesqnroibjovzobun.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_S75GB2CmnSXm1PSHghsmRQ_3J8Bnnk5';
+    const USERNAME_DOMAIN = '@vault.local';
+
+    // Safe Storage Helper (works even in restricted iframes)
+    const memStore = {};
+    function safeGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return memStore[key] || null; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) { memStore[key] = val; }
+    }
+
+    // Persistent Device ID & Friendly Name
+    function getDeviceId() {
+      let id = safeGet('my_vault_device_id');
+      if (!id) {
+        id = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+        safeSet('my_vault_device_id', id);
+      }
+      return id;
+    }
+
+    function getDeviceName() {
+      const ua = navigator.userAgent || '';
+      let os = 'Desktop';
+      if (/Android/i.test(ua)) os = 'Android Phone';
+      else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iPhone / iPad';
+      else if (/Windows/i.test(ua)) os = 'Windows PC';
+      else if (/Mac/i.test(ua)) os = 'Mac';
+      else if (/Linux/i.test(ua)) os = 'Linux';
+
+      let browser = 'Browser';
+      if (/Edg/i.test(ua)) browser = 'Edge';
+      else if (/Chrome/i.test(ua)) browser = 'Chrome';
+      else if (/Firefox/i.test(ua)) browser = 'Firefox';
+      else if (/Safari/i.test(ua)) browser = 'Safari';
+      return `${os} • ${browser}`;
+    }
+
+    // Initialize Supabase Client safely
+    let sb = null;
+    try {
+      if (window.supabase && window.supabase.createClient) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: false
+          }
+        });
+      }
+    } catch (e) {
+      sb = null;
+    }
+
+    // App State
+    const state = {
+      user: null,
+      activeTab: 'links',
+      selectedCategory: 'All',
+      remFilter: 'pending',
+      searchQuery: '',
+      bookmarks: [],
+      notes: [],
+      reminders: [],
+      devices: [],
+      enrollFactorId: null,
+      verifyFactorId: null,
+      pendingConfirmFn: null
+    };
+
+    // DOM Helpers
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeUrl(raw) {
+      const trimmed = (raw || '').trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return 'https://' + trimmed;
+    }
+
+    function getHostname(url) {
+      try { return new URL(url).hostname.replace(/^www\./, ''); }
+      catch (e) { return url; }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = $('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-xl text-center animate-in ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    function copyText(text, successMsg = 'Copied!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('Copy failed — please copy manually', 'error');
+      }
+      ta.remove();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && window.lucide.createIcons) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // Theme Setup
+    function initTheme() {
+      const saved = safeGet('my_vault_theme') || 'dark';
+      document.documentElement.classList.toggle('dark', saved === 'dark');
+    }
+    initTheme();
+
+    $('btn-theme-toggle').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      safeSet('my_vault_theme', isDark ? 'dark' : 'light');
+      refreshIcons();
+    });
+
+    // View Switching
+    function showScreen(name) {
+      $('view-loading').classList.toggle('hidden', name !== 'loading');
+      $('view-auth').classList.toggle('hidden', name !== 'auth');
+      $('view-app').classList.toggle('hidden', name !== 'app');
+      refreshIcons();
+    }
+
+    function showAuthStep(step) {
+      $('form-login').classList.toggle('hidden', step !== 'login');
+      $('form-mfa-enroll').classList.toggle('hidden', step !== 'enroll');
+      $('form-mfa-verify').classList.toggle('hidden', step !== 'verify');
+      refreshIcons();
+    }
+
+    function setAuthAlert(msg) {
+      const box = $('auth-alert');
+      if (!msg) {
+        box.classList.add('hidden');
+        box.textContent = '';
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    // Modal Helpers
+    function openModal(id) {
+      $(id).classList.remove('hidden');
+      refreshIcons();
+    }
+    function closeModal(id) {
+      $(id).classList.add('hidden');
+    }
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+    });
+
+    function askConfirm(message, onConfirm) {
+      $('confirm-message').textContent = message;
+      state.pendingConfirmFn = onConfirm;
+      openModal('modal-confirm');
+    }
+    $('btn-confirm-cancel').addEventListener('click', () => {
+      state.pendingConfirmFn = null;
+      closeModal('modal-confirm');
+    });
+    $('btn-confirm-ok').addEventListener('click', async () => {
+      const fn = state.pendingConfirmFn;
+      state.pendingConfirmFn = null;
+      closeModal('modal-confirm');
+      if (fn) await fn();
+    });
+
+    // =========================================================================
+    // AUTH & 2FA FLOW
+    // =========================================================================
+    $('btn-toggle-pw').addEventListener('click', () => {
+      const inp = $('input-password');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    async function checkSessionAndBoot() {
+      if (!sb) {
+        showScreen('auth');
+        showAuthStep('login');
+        return;
+      }
+      showScreen('loading');
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) {
+          showScreen('auth');
+          showAuthStep('login');
+          return;
+        }
+        state.user = session.user;
+        await handlePostPasswordAuth();
+      } catch (err) {
+        showScreen('auth');
+        showAuthStep('login');
+        setAuthAlert('Could not connect to server. Please check your internet connection.');
+      }
+    }
+
+    async function handlePostPasswordAuth() {
+      const { data: aalData, error: aalErr } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aalErr) {
+        showScreen('auth');
+        showAuthStep('login');
+        setAuthAlert(aalErr.message);
+        return;
+      }
+
+      if (aalData.currentLevel === 'aal2') {
+        await verifyDeviceAndEnterApp();
+        return;
+      }
+
+      const { data: factorsData, error: facErr } = await sb.auth.mfa.listFactors();
+      if (facErr) {
+        showScreen('auth');
+        showAuthStep('login');
+        setAuthAlert(facErr.message);
+        return;
+      }
+
+      const verifiedTotp = (factorsData.totp || []).find((f) => f.status === 'verified');
+      if (verifiedTotp) {
+        state.verifyFactorId = verifiedTotp.id;
+        showScreen('auth');
+        showAuthStep('verify');
+        $('input-verify-code').value = '';
+        $('input-verify-code').focus();
+      } else {
+        // Clean up any abandoned unverified factors first
+        const unverified = (factorsData.all || []).filter((f) => f.status === 'unverified');
+        for (const f of unverified) {
+          await sb.auth.mfa.unenroll({ factorId: f.id });
+        }
+        await startTotpEnrollment();
+      }
+    }
+
+    async function startTotpEnrollment() {
+      const { data, error } = await sb.auth.mfa.enroll({
+        factorType: 'totp',
+        friendlyName: 'MJ Yaduvanshi Vault'
+      });
+      if (error) {
+        showScreen('auth');
+        showAuthStep('login');
+        setAuthAlert('2FA setup failed: ' + error.message);
+        return;
+      }
+      state.enrollFactorId = data.id;
+      $('mfa-qr-img').src = data.totp.qr_code;
+      $('mfa-secret-text').textContent = data.totp.secret;
+      $('input-enroll-code').value = '';
+      showScreen('auth');
+      showAuthStep('enroll');
+    }
+
+    $('btn-copy-secret').addEventListener('click', () => {
+      copyText($('mfa-secret-text').textContent.trim(), 'Setup key copied! Paste in Google Authenticator.');
+    });
+
+    $('form-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAuthAlert('');
+      const rawUser = $('input-username').value.trim();
+      const password = $('input-password').value;
+      if (!rawUser || !password) return;
+
+      if (!sb) {
+        setAuthAlert('Internet connection required to connect to Supabase. Please reload the page.');
+        return;
+      }
+      const email = rawUser.includes('@') ? rawUser.toLowerCase() : (rawUser.toLowerCase() + USERNAME_DOMAIN);
+      const btn = $('btn-login-submit');
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      btn.innerHTML = '<span>Continue to 2FA</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+      refreshIcons();
+
+      if (error) {
+        setAuthAlert('Invalid username or password. Please try again.');
+        return;
+      }
+      state.user = data.user;
+      await handlePostPasswordAuth();
+    });
+
+    $('form-mfa-enroll').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAuthAlert('');
+      const code = $('input-enroll-code').value.trim();
+      if (code.length !== 6) {
+        setAuthAlert('Please enter the 6-digit code from Google Authenticator.');
+        return;
+      }
+      const btn = $('btn-enroll-submit');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+
+      const { error } = await sb.auth.mfa.challengeAndVerify({
+        factorId: state.enrollFactorId,
+        code
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Verify & Activate 2FA';
+
+      if (error) {
+        setAuthAlert('Wrong OTP code. Please check Google Authenticator and try again.');
+        return;
+      }
+      showToast('Google Authenticator 2FA activated!', 'success');
+      await verifyDeviceAndEnterApp();
+    });
+
+    $('form-mfa-verify').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAuthAlert('');
+      const code = $('input-verify-code').value.trim();
+      if (code.length !== 6) {
+        setAuthAlert('Please enter the 6-digit OTP.');
+        return;
+      }
+      const btn = $('btn-verify-submit');
+      btn.disabled = true;
+      btn.textContent = 'Unlocking...';
+
+      const { error } = await sb.auth.mfa.challengeAndVerify({
+        factorId: state.verifyFactorId,
+        code
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Unlock Vault';
+
+      if (error) {
+        setAuthAlert('Invalid or expired OTP. Please enter the latest 6-digit code.');
+        return;
+      }
+      await verifyDeviceAndEnterApp();
+    });
+
+    async function cancelAuthFlow() {
+      setAuthAlert('');
+      await sb.auth.signOut({ scope: 'local' });
+      showScreen('auth');
+      showAuthStep('login');
+    }
+    $('btn-enroll-cancel').addEventListener('click', cancelAuthFlow);
+    $('btn-verify-cancel').addEventListener('click', cancelAuthFlow);
+
+    // =========================================================================
+    // MAX 3 DEVICES CHECK & APP ENTRY
+    // =========================================================================
+    async function verifyDeviceAndEnterApp() {
+      const deviceId = getDeviceId();
+      const deviceName = getDeviceName();
+
+      const { data, error } = await sb.rpc('register_device', {
+        p_device_id: deviceId,
+        p_device_name: deviceName
+      });
+
+      if (error) {
+        await sb.auth.signOut({ scope: 'local' });
+        showScreen('auth');
+        showAuthStep('login');
+        setAuthAlert('Device verification failed: ' + error.message);
+        return;
+      }
+
+      if (data && data.status === 'LIMIT_REACHED') {
+        await sb.auth.signOut({ scope: 'local' });
+        showScreen('auth');
+        showAuthStep('login');
+        setAuthAlert('अधिकतम 3 डिवाइस पहले से लॉगिन हैं! नए डिवाइस पर लॉगिन करने के लिए पहले किसी पुराने डिवाइस से Log Out करें।');
+        return;
+      }
+
+      if (!data || data.status !== 'OK') {
+        await sb.auth.signOut({ scope: 'local' });
+        showScreen('auth');
+        showAuthStep('login');
+        setAuthAlert('2FA verification required to access Vault.');
+        return;
+      }
+
+      const displayUser = (state.user?.email || '').replace(USERNAME_DOMAIN, '');
+      $('header-user-label').textContent = `${displayUser} • 2FA Active`;
+      showScreen('app');
+      setActiveTab('links');
+      await loadAllData();
+    }
+
+    $('btn-logout').addEventListener('click', () => {
+      askConfirm('Log out from this device? Your other logged-in devices will stay active.', async () => {
+        const deviceId = getDeviceId();
+        await sb.from('active_devices').delete().eq('device_id', deviceId);
+        await sb.auth.signOut({ scope: 'local' });
+        state.bookmarks = [];
+        state.notes = [];
+        state.reminders = [];
+        state.devices = [];
+        showScreen('auth');
+        showAuthStep('login');
+        showToast('Logged out safely', 'info');
+      });
+    });
+
+    // =========================================================================
+    // DATA LOADING (SYNCED WITH SUPABASE)
+    // =========================================================================
+    async function loadAllData() {
+      const [bRes, nRes, rRes, dRes] = await Promise.all([
+        sb.from('bookmarks').select('*').order('is_pinned', { ascending: false }).order('created_at', { ascending: false }),
+        sb.from('notes').select('*').order('is_pinned', { ascending: false }).order('updated_at', { ascending: false }),
+        sb.from('reminders').select('*').order('is_done', { ascending: true }).order('due_date', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false }),
+        sb.from('active_devices').select('*').order('last_seen', { ascending: false })
+      ]);
+
+      if (dRes.data) {
+        state.devices = dRes.data;
+        const myId = getDeviceId();
+        const stillAllowed = state.devices.some((d) => d.device_id === myId);
+        if (!stillAllowed) {
+          await sb.auth.signOut({ scope: 'local' });
+          showScreen('auth');
+          showAuthStep('login');
+          setAuthAlert('This device was logged out remotely from another device.');
+          return;
+        }
+      }
+
+      state.bookmarks = bRes.data || [];
+      state.notes = nRes.data || [];
+      state.reminders = rRes.data || [];
+      renderAll();
+    }
+
+    function renderAll() {
+      $('stat-links').textContent = state.bookmarks.length;
+      $('stat-notes').textContent = state.notes.length;
+      $('stat-reminders').textContent = state.reminders.filter((r) => !r.is_done).length;
+      $('device-count-badge').textContent = `${state.devices.length}/3`;
+      renderLinks();
+      renderNotes();
+      renderReminders();
+      renderDevices();
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // TABS & SEARCH
+    // =========================================================================
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-tab') === tab;
+        btn.className = active
+          ? 'tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm'
+          : 'tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+      });
+      $('panel-links').classList.toggle('hidden', tab !== 'links');
+      $('panel-notes').classList.toggle('hidden', tab !== 'notes');
+      $('panel-reminders').classList.toggle('hidden', tab !== 'reminders');
+
+      const labels = { links: 'Add Link', notes: 'Add Note', reminders: 'Add Reminder' };
+      $('btn-add-label').textContent = labels[tab];
+      refreshIcons();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setActiveTab(btn.getAttribute('data-tab')));
+    });
+
+    $('input-search').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value.trim().toLowerCase();
+      renderLinks();
+      renderNotes();
+      renderReminders();
+      refreshIcons();
+    });
+
+    function triggerPrimaryAdd() {
+      if (state.activeTab === 'links') openLinkModal();
+      else if (state.activeTab === 'notes') openNoteModal();
+      else openReminderModal();
+    }
+    $('btn-add-primary').addEventListener('click', triggerPrimaryAdd);
+    $('btn-fab-add').addEventListener('click', triggerPrimaryAdd);
+
+    // =========================================================================
+    // LINKS (BOOKMARKS)
+    // =========================================================================
+    function renderLinks() {
+      const cats = ['All', 'Pinned', ...Array.from(new Set(state.bookmarks.map((b) => b.category || 'General')))];
+      if (!cats.includes(state.selectedCategory)) state.selectedCategory = 'All';
+
+      $('category-pills').innerHTML = cats.map((cat) => {
+        const active = cat === state.selectedCategory;
+        return `<button type="button" data-cat="${escapeHtml(cat)}" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+          active
+            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25'
+            : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400'
+        }">${cat === 'Pinned' ? '★ Pinned' : escapeHtml(cat)}</button>`;
+      }).join('');
+
+      const q = state.searchQuery;
+      const filtered = state.bookmarks.filter((b) => {
+        if (state.selectedCategory === 'Pinned' && !b.is_pinned) return false;
+        if (state.selectedCategory !== 'All' && state.selectedCategory !== 'Pinned' && (b.category || 'General') !== state.selectedCategory) return false;
+        if (q) {
+          const hay = `${b.title} ${b.url} ${b.category} ${b.description || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        $('links-grid').innerHTML = `
+          <div class="col-span-full py-12 text-center rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40">
+            <i data-lucide="link-2" class="w-9 h-9 mx-auto text-slate-400 mb-2"></i>
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">No links found</p>
+            <p class="text-xs text-slate-400 mt-1">Tap + Add Link to save your favorite websites.</p>
+          </div>`;
+        return;
+      }
+
+      $('links-grid').innerHTML = filtered.map((b) => {
+        const host = getHostname(b.url);
+        const favicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
+        return `
+          <article class="group relative rounded-2xl bg-white dark:bg-slate-900/90 border ${b.is_pinned ? 'border-indigo-400/60 dark:border-indigo-500/50' : 'border-slate-200/80 dark:border-slate-800'} p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between gap-3">
+            <a href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-3 min-w-0">
+              <img src="${favicon}" alt="" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 p-1.5 object-contain shrink-0 border border-slate-200/60 dark:border-slate-700" onerror="this.style.visibility='hidden'" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-sm font-bold truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">${escapeHtml(b.title)}</h3>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                </div>
+                <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(host)}</p>
+                ${b.description ? `<p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-1.5">${escapeHtml(b.description)}</p>` : ''}
+              </div>
+            </a>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(b.category || 'General')}</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="pin-link" data-id="${b.id}" title="Pin / Unpin"
+                  class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 ${b.is_pinned ? 'text-amber-500' : 'text-slate-400'}">
+                  <i data-lucide="star" class="w-3.5 h-3.5 ${b.is_pinned ? 'fill-amber-500' : ''}"></i>
+                </button>
+                <button type="button" data-action="copy-link" data-url="${escapeHtml(b.url)}" title="Copy URL"
+                  class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-indigo-500">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="edit-link" data-id="${b.id}" title="Edit Link"
+                  class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-indigo-500">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="delete-link" data-id="${b.id}" title="Delete Link"
+                  class="p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    $('category-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      state.selectedCategory = btn.getAttribute('data-cat');
+      renderLinks();
+      refreshIcons();
+    });
+
+    document.querySelectorAll('[data-quick-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        $('link-category').value = btn.getAttribute('data-quick-cat');
+      });
+    });
+
+    function openLinkModal(item = null) {
+      $('modal-link-title').textContent = item ? 'Edit Link' : 'Add Useful Link';
+      $('link-id').value = item ? item.id : '';
+      $('link-title').value = item ? item.title : '';
+      $('link-url').value = item ? item.url : '';
+      $('link-category').value = item ? (item.category || 'General') : 'General';
+      $('link-desc').value = item ? (item.description || '') : '';
+      $('link-pinned').checked = item ? !!item.is_pinned : false;
+      openModal('modal-link');
+      $('link-title').focus();
+    }
+
+    $('form-link').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = $('link-id').value;
+      const payload = {
+        title: $('link-title').value.trim(),
+        url: normalizeUrl($('link-url').value),
+        category: $('link-category').value.trim() || 'General',
+        description: $('link-desc').value.trim(),
+        is_pinned: $('link-pinned').checked
+      };
+      if (!payload.title || !payload.url) return;
+
+      const btn = $('btn-save-link');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const res = id
+        ? await sb.from('bookmarks').update(payload).eq('id', id)
+        : await sb.from('bookmarks').insert(payload);
+
+      btn.disabled = false;
+      btn.textContent = 'Save Link';
+
+      if (res.error) {
+        showToast('Error: ' + res.error.message, 'error');
+        return;
+      }
+      closeModal('modal-link');
+      showToast(id ? 'Link updated!' : 'Link saved!', 'success');
+      await loadAllData();
+    });
+
+    $('links-grid').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const id = btn.getAttribute('data-id');
+
+      if (action === 'copy-link') {
+        copyText(btn.getAttribute('data-url'), 'Link copied!');
+      } else if (action === 'edit-link') {
+        const item = state.bookmarks.find((b) => b.id === id);
+        if (item) openLinkModal(item);
+      } else if (action === 'pin-link') {
+        const item = state.bookmarks.find((b) => b.id === id);
+        if (!item) return;
+        const { error } = await sb.from('bookmarks').update({ is_pinned: !item.is_pinned }).eq('id', id);
+        if (error) showToast(error.message, 'error');
+        else await loadAllData();
+      } else if (action === 'delete-link') {
+        askConfirm('Delete this saved link permanently?', async () => {
+          const { error } = await sb.from('bookmarks').delete().eq('id', id);
+          if (error) showToast(error.message, 'error');
+          else { showToast('Link deleted', 'info'); await loadAllData(); }
+        });
+      }
+    });
+
+    // =========================================================================
+    // NOTES
+    // =========================================================================
+    const NOTE_COLORS = {
+      default: 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/90',
+      blue: 'border-sky-400/40 bg-sky-50/70 dark:bg-sky-950/30',
+      emerald: 'border-emerald-400/40 bg-emerald-50/70 dark:bg-emerald-950/30',
+      amber: 'border-amber-400/40 bg-amber-50/70 dark:bg-amber-950/30',
+      rose: 'border-rose-400/40 bg-rose-50/70 dark:bg-rose-950/30'
+    };
+
+    function selectNoteColor(color) {
+      $('note-color').value = color;
+      document.querySelectorAll('.color-swatch').forEach((sw) => {
+        const active = sw.getAttribute('data-color') === color;
+        sw.classList.toggle('ring-2', active);
+        sw.classList.toggle('ring-offset-2', active);
+        sw.classList.toggle('ring-indigo-500', active);
+      });
+    }
+    $('note-color-picker').addEventListener('click', (e) => {
+      const sw = e.target.closest('.color-swatch');
+      if (sw) selectNoteColor(sw.getAttribute('data-color'));
+    });
+
+    function openNoteModal(item = null) {
+      $('modal-note-title').textContent = item ? 'Edit Note' : 'Add Personal Note';
+      $('note-id').value = item ? item.id : '';
+      $('note-title').value = item ? item.title : '';
+      $('note-content').value = item ? (item.content || '') : '';
+      $('note-pinned').checked = item ? !!item.is_pinned : false;
+      selectNoteColor(item ? (item.color || 'default') : 'default');
+      openModal('modal-note');
+      $('note-title').focus();
+    }
+
+    function renderNotes() {
+      const q = state.searchQuery;
+      const filtered = state.notes.filter((n) => {
+        if (!q) return true;
+        return `${n.title} ${n.content}`.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        $('notes-grid').innerHTML = `
+          <div class="col-span-full py-12 text-center rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40">
+            <i data-lucide="sticky-note" class="w-9 h-9 mx-auto text-slate-400 mb-2"></i>
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">No notes yet</p>
+            <p class="text-xs text-slate-400 mt-1">Tap + Add Note to save private info securely.</p>
+          </div>`;
+        return;
+      }
+
+      $('notes-grid').innerHTML = filtered.map((n) => {
+        const colorCls = NOTE_COLORS[n.color] || NOTE_COLORS.default;
+        const dateStr = new Date(n.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+        return `
+          <article class="rounded-2xl border ${colorCls} p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-bold leading-snug">${escapeHtml(n.title)}</h3>
+                ${n.is_pinned ? '<i data-lucide="pin" class="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5"></i>' : ''}
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap break-words mt-2 leading-relaxed max-h-48 overflow-y-auto">${escapeHtml(n.content)}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-slate-800/70">
+              <span class="text-[10px] text-slate-400 font-medium">Updated ${dateStr}</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="copy-note" data-id="${n.id}" title="Copy Note"
+                  class="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-slate-400 hover:text-indigo-500">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="edit-note" data-id="${n.id}" title="Edit Note"
+                  class="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-slate-400 hover:text-indigo-500">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="delete-note" data-id="${n.id}" title="Delete Note"
+                  class="p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    $('form-note').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = $('note-id').value;
+      const payload = {
+        title: $('note-title').value.trim(),
+        content: $('note-content').value.trim(),
+        color: $('note-color').value || 'default',
+        is_pinned: $('note-pinned').checked,
+        updated_at: new Date().toISOString()
+      };
+      if (!payload.title) return;
+
+      const btn = $('btn-save-note');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const res = id
+        ? await sb.from('notes').update(payload).eq('id', id)
+        : await sb.from('notes').insert(payload);
+
+      btn.disabled = false;
+      btn.textContent = 'Save Note';
+
+      if (res.error) {
+        showToast('Error: ' + res.error.message, 'error');
+        return;
+      }
+      closeModal('modal-note');
+      showToast(id ? 'Note updated!' : 'Note saved!', 'success');
+      await loadAllData();
+    });
+
+    $('notes-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const id = btn.getAttribute('data-id');
+      const item = state.notes.find((n) => n.id === id);
+      if (!item) return;
+
+      if (action === 'copy-note') {
+        copyText(`${item.title}\n${item.content}`, 'Note copied!');
+      } else if (action === 'edit-note') {
+        openNoteModal(item);
+      } else if (action === 'delete-note') {
+        askConfirm('Delete this note permanently?', async () => {
+          const { error } = await sb.from('notes').delete().eq('id', id);
+          if (error) showToast(error.message, 'error');
+          else { showToast('Note deleted', 'info'); await loadAllData(); }
+        });
+      }
+    });
+
+    // =========================================================================
+    // REMINDERS
+    // =========================================================================
+    document.querySelectorAll('.rem-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.remFilter = btn.getAttribute('data-rem-filter');
+        renderReminders();
+        refreshIcons();
+      });
+    });
+
+    function openReminderModal(item = null) {
+      $('modal-reminder-title').textContent = item ? 'Edit Reminder' : 'Add Reminder';
+      $('rem-id').value = item ? item.id : '';
+      $('rem-title').value = item ? item.title : '';
+      $('rem-date').value = item && item.due_date ? item.due_date : '';
+      $('rem-priority').value = item ? (item.priority || 'medium') : 'medium';
+      openModal('modal-reminder');
+      $('rem-title').focus();
+    }
+
+    function formatDueLabel(dueDate, isDone) {
+      if (!dueDate) return '';
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dueDate + 'T00:00:00');
+      const diffDays = Math.round((target - today) / 86400000);
+      if (!isDone && diffDays < 0) return `<span class="text-rose-500 font-semibold">Overdue (${dueDate})</span>`;
+      if (diffDays === 0) return `<span class="text-amber-500 font-semibold">Today</span>`;
+      if (diffDays === 1) return `<span class="text-indigo-500 font-semibold">Tomorrow</span>`;
+      return `<span class="text-slate-400">${target.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>`;
+    }
+
+    function renderReminders() {
+      document.querySelectorAll('.rem-filter-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-rem-filter') === state.remFilter;
+        btn.className = active
+          ? 'rem-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-indigo-600 text-white shadow-sm'
+          : 'rem-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300';
+      });
+
+      const q = state.searchQuery;
+      const filtered = state.reminders.filter((r) => {
+        if (state.remFilter === 'pending' && r.is_done) return false;
+        if (state.remFilter === 'done' && !r.is_done) return false;
+        if (q && !r.title.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        $('reminders-list').innerHTML = `
+          <div class="py-12 text-center rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40">
+            <i data-lucide="check-circle-2" class="w-9 h-9 mx-auto text-slate-400 mb-2"></i>
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">All clear!</p>
+            <p class="text-xs text-slate-400 mt-1">No reminders in this view.</p>
+          </div>`;
+        return;
+      }
+
+      const prioStyles = {
+        high: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+        medium: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+        low: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+      };
+
+      $('reminders-list').innerHTML = filtered.map((r) => `
+        <div class="rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 px-4 py-3.5 shadow-sm flex items-center justify-between gap-3 ${r.is_done ? 'opacity-65' : ''}">
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <button type="button" data-action="toggle-rem" data-id="${r.id}" aria-label="Toggle Complete"
+              class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${r.is_done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500'}">
+              ${r.is_done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+            </button>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold ${r.is_done ? 'line-through text-slate-400' : ''}">${escapeHtml(r.title)}</p>
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px]">
+                <span class="px-2 py-0.5 rounded-full font-semibold capitalize ${prioStyles[r.priority] || prioStyles.medium}">${escapeHtml(r.priority || 'medium')}</span>
+                ${formatDueLabel(r.due_date, r.is_done)}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-action="edit-rem" data-id="${r.id}" title="Edit"
+              class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-indigo-500">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" data-action="delete-rem" data-id="${r.id}" title="Delete"
+              class="p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    $('form-reminder').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = $('rem-id').value;
+      const payload = {
+        title: $('rem-title').value.trim(),
+        due_date: $('rem-date').value || null,
+        priority: $('rem-priority').value || 'medium'
+      };
+      if (!payload.title) return;
+
+      const btn = $('btn-save-rem');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const res = id
+        ? await sb.from('reminders').update(payload).eq('id', id)
+        : await sb.from('reminders').insert(payload);
+
+      btn.disabled = false;
+      btn.textContent = 'Save Reminder';
+
+      if (res.error) {
+        showToast('Error: ' + res.error.message, 'error');
+        return;
+      }
+      closeModal('modal-reminder');
+      showToast(id ? 'Reminder updated!' : 'Reminder added!', 'success');
+      await loadAllData();
+    });
+
+    $('reminders-list').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const id = btn.getAttribute('data-id');
+      const item = state.reminders.find((r) => r.id === id);
+      if (!item) return;
+
+      if (action === 'toggle-rem') {
+        const { error } = await sb.from('reminders').update({ is_done: !item.is_done }).eq('id', id);
+        if (error) showToast(error.message, 'error');
+        else await loadAllData();
+      } else if (action === 'edit-rem') {
+        openReminderModal(item);
+      } else if (action === 'delete-rem') {
+        askConfirm('Delete this reminder?', async () => {
+          const { error } = await sb.from('reminders').delete().eq('id', id);
+          if (error) showToast(error.message, 'error');
+          else { showToast('Reminder deleted', 'info'); await loadAllData(); }
+        });
+      }
+    });
+
+    // =========================================================================
+    // ACTIVE DEVICES MANAGER
+    // =========================================================================
+    $('btn-open-devices').addEventListener('click', async () => {
+      openModal('modal-devices');
+      await loadAllData();
+    });
+
+    function renderDevices() {
+      const myId = getDeviceId();
+      if (!state.devices.length) {
+        $('devices-list').innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No active devices found.</p>';
+        return;
+      }
+      $('devices-list').innerHTML = state.devices.map((d) => {
+        const isCurrent = d.device_id === myId;
+        const lastSeen = new Date(d.last_seen).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold truncate">${escapeHtml(d.device_name)}</span>
+                ${isCurrent ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">This Device</span>' : ''}
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Active: ${lastSeen}</p>
+            </div>
+            ${isCurrent
+              ? '<span class="text-[11px] font-semibold text-slate-400">Current</span>'
+              : `<button type="button" data-remove-device="${escapeHtml(d.device_id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-semibold shrink-0">Remove</button>`
+            }
+          </div>`;
+      }).join('');
+    }
+
+    $('devices-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-remove-device]');
+      if (!btn) return;
+      const targetId = btn.getAttribute('data-remove-device');
+      askConfirm('Remove this device? It will be logged out on its next refresh.', async () => {
+        const { error } = await sb.from('active_devices').delete().eq('device_id', targetId);
+        if (error) showToast(error.message, 'error');
+        else { showToast('Device removed!', 'success'); await loadAllData(); }
+      });
+    });
+
+    // Boot Application
+    checkSessionAndBoot();
+  </script>
+</body>
+</html>
