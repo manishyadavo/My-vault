@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MJ Yaduvanshi — Private Digital Vault</title>
+  <meta name="description" content="MJ Yaduvanshi official private digital vault for useful links, notes, reminders, TA/DA 2027, personal expenses, YouTube hub, exam preparation, and private documents." />
+  <meta name="keywords" content="MJ Yaduvanshi, MJ Yaduvanshi Vault, MJ Yaduvanshi Portal" />
+  <meta name="author" content="MJ Yaduvanshi" />
+  <meta property="og:title" content="MJ Yaduvanshi — Private Digital Vault" />
+  <meta property="og:description" content="MJ Yaduvanshi official private 2FA digital locker." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 10% 5%, rgba(99, 102, 241, 0.09) 0px, transparent 45%),
+        radial-gradient(at 90% 10%, rgba(168, 85, 247, 0.08) 0px, transparent 45%);
+    }
+    html.dark body {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(at 15% 8%, rgba(99, 102, 241, 0.22) 0px, transparent 45%),
+        radial-gradient(at 85% 12%, rgba(168, 85, 247, 0.16) 0px, transparent 45%),
+        radial-gradient(at 50% 95%, rgba(14, 165, 233, 0.10) 0px, transparent 50%);
+    }
+    .glass { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeUp 0.2s ease-out forwards; }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .mic-listening { animation: pulseRing 1.3s infinite; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-900 dark:text-slate-100 transition-colors duration-200">
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92vw] max-w-sm pointer-events-none"></div>
+
+  <!-- 1-TAP PRIVACY LOCK SHIELD -->
+  <div id="privacy-shield" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-2xl flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-slate-900 border border-slate-800 p-6 text-center shadow-2xl animate-in">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center mb-3">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <h2 class="text-base font-extrabold text-white">Privacy Shield Active</h2>
+      <p id="pin-shield-subtitle" class="text-xs text-slate-400 mt-1 mb-4">Enter your 4-digit Quick PIN to unlock screen</p>
+      <form id="form-pin-unlock" class="space-y-3">
+        <input id="input-pin-unlock" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="••••"
+          class="w-full text-center tracking-[0.6em] font-mono text-xl font-bold py-3 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <p id="pin-error-msg" class="hidden text-xs text-rose-400 font-medium"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">Unlock Screen</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOADING SPLASH -->
+  <div id="view-loading" class="min-h-screen flex flex-col items-center justify-center p-6">
+    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 mb-4 animate-pulse">
+      <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
+    </div>
+    <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Verifying 2FA secure session...</p>
+  </div>
+
+  <!-- AUTH WRAPPER (LOGIN / 2FA ENROLL / 2FA VERIFY + OFFLINE BACKUP VIEWER) -->
+  <div id="view-auth" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 flex items-center justify-center shadow-xl shadow-indigo-500/25 mb-3">
+          <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">MJ Yaduvanshi</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Private Digital Home • 2FA Protected • Max 3 Devices</p>
+      </div>
+
+      <div class="glass bg-white/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl">
+        <div id="auth-alert" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs leading-relaxed font-medium"></div>
+
+        <!-- STEP A: Login -->
+        <form id="form-login" class="space-y-4">
+          <div>
+            <label for="input-username" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Username</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="input-username" type="text" required autocomplete="username" placeholder="Enter your username"
+                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <div>
+            <label for="input-password" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="input-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+                class="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" id="btn-toggle-pw" aria-label="Show/Hide Password" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="btn-login-submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg flex items-center justify-center gap-2">
+            <span>Continue to 2FA</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+
+          <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800 text-center">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 cursor-pointer hover:underline">
+              <i data-lucide="wifi-off" class="w-3.5 h-3.5"></i>
+              <span>Open Offline Backup File (.json)</span>
+              <input id="input-offline-file" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </form>
+
+        <!-- STEP B1: 2FA Enroll -->
+        <form id="form-mfa-enroll" class="hidden space-y-4">
+          <div class="text-center">
+            <h2 class="text-base font-bold">Connect Google Authenticator</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Scan QR or copy Setup Key into Google Authenticator (+ → Enter a setup key).</p>
+          </div>
+          <div class="flex justify-center">
+            <img id="mfa-qr-img" src="" alt="2FA QR Code" class="w-44 h-44 rounded-2xl bg-white p-2.5 border border-slate-200" />
+          </div>
+          <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase text-slate-400 font-semibold">Setup Key (Write in Diary)</div>
+              <div id="mfa-secret-text" class="text-xs font-mono font-bold truncate select-all mt-0.5"></div>
+            </div>
+            <button type="button" id="btn-copy-secret" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Copy</button>
+          </div>
+          <div>
+            <label for="input-enroll-code" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">6-Digit OTP</label>
+            <input id="input-enroll-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000"
+              class="w-full text-center tracking-[0.45em] font-mono text-lg font-bold py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          </div>
+          <button type="submit" id="btn-enroll-submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm">Verify &amp; Activate 2FA</button>
+          <button type="button" id="btn-enroll-cancel" class="w-full py-2 text-xs text-slate-500">Back to Login</button>
+        </form>
+
+        <!-- STEP B2: 2FA Verify -->
+        <form id="form-mfa-verify" class="hidden space-y-4">
+          <div class="text-center">
+            <div class="w-11 h-11 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mb-2">
+              <i data-lucide="key-round" class="w-5 h-5"></i>
+            </div>
+            <h2 class="text-base font-bold">2-Step Verification</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter 6-digit OTP from Google Authenticator.</p>
+          </div>
+          <input id="input-verify-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000"
+            class="w-full text-center tracking-[0.45em] font-mono text-xl font-bold py-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+          <button type="submit" id="btn-verify-submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm">Unlock Vault</button>
+          <button type="button" id="btn-verify-cancel" class="w-full py-2 text-xs text-slate-500">Back to Login</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="view-app" class="hidden min-h-screen pb-24">
+
+    <!-- Offline Mode Banner -->
+    <div id="offline-banner" class="hidden bg-amber-600 text-white text-xs font-semibold py-2 px-4 text-center flex items-center justify-center gap-3">
+      <span>Offline Backup Viewer Mode (Read-Only)</span>
+      <button type="button" id="btn-exit-offline" class="underline font-bold">Exit to Login</button>
+    </div>
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 glass bg-white/85 dark:bg-slate-950/85 border-b border-slate-200/70 dark:border-slate-800/80">
+      <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 flex items-center justify-center shadow-md shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-extrabold leading-tight truncate">MJ Yaduvanshi</h1>
+            <p id="header-status-text" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium truncate">2FA Secured</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-privacy-lock" title="1-Tap Privacy Lock"
+            class="p-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 transition">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="btn-open-devices" title="Devices & Security Log"
+            class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span id="device-count-badge">1/3</span>
+          </button>
+          <button type="button" id="btn-open-settings" title="AI & PIN Settings"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="btn-theme-toggle" title="Dark/Light Mode"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+          </button>
+          <button type="button" id="btn-logout" title="Log Out"
+            class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Strip -->
+      <div class="max-w-6xl mx-auto px-4 pb-2.5">
+        <nav id="main-nav" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" data-nav="home" class="nav-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Home</button>
+          <button type="button" data-nav="tada" class="nav-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition"><i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i> TA/DA 2027</button>
+          <button type="button" data-nav="expenses" class="nav-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition"><i data-lucide="wallet" class="w-3.5 h-3.5"></i> Expenses</button>
+          <button type="button" data-nav="youtube" class="nav-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition"><i data-lucide="youtube" class="w-3.5 h-3.5"></i> YouTube</button>
+          <button type="button" data-nav="exam" class="nav-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition"><i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Exam</button>
+          <button type="button" data-nav="docs" class="nav-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition"><i data-lucide="folder-lock" class="w-3.5 h-3.5"></i> Docs</button>
+          <button type="button" data-nav="quickinfo" class="nav-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition"><i data-lucide="id-card" class="w-3.5 h-3.5"></i> Quick Info</button>
+          <button type="button" data-nav="links" class="nav-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition"><i data-lucide="link-2" class="w-3.5 h-3.5"></i> Links &amp; Notes</button>
+          <button type="button" data-nav="backup" class="nav-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition"><i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i> Backup</button>
+          <button type="button" data-nav="trash" class="nav-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Trash <span id="trash-badge" class="hidden px-1.5 rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+
+      <!-- Global Search Bar (visible on Home & searchable tabs) -->
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input id="input-global-search" type="search" placeholder="Global Search: Links, Notes, TA/DA, Expenses, YouTube, Exam, Docs, Quick Info..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm" />
+      </div>
+
+      <!-- Global Search Results Dropdown Card -->
+      <div id="global-search-results" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-indigo-500/40 p-4 shadow-xl space-y-2"></div>
+
+      <!-- ================================================================= -->
+      <!-- 1. HOME DASHBOARD                                                 -->
+      <!-- ================================================================= -->
+      <section id="sec-home" class="space-y-5 animate-in">
+        <div class="rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold mb-2">
+                <i data-lucide="shield-check" class="w-3 h-3"></i> Private Digital Home
+              </span>
+              <h2 class="text-xl sm:text-2xl font-extrabold">नमस्ते, MJ Yaduvanshi!</h2>
+              <p class="text-xs sm:text-sm text-indigo-100 mt-1">आपका सारा डेटा 2FA लॉक, Recycle Bin और 3-लेयर बैकअप के साथ सुरक्षित है।</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-jump="backup" class="px-3.5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-left transition">
+                <div class="text-[10px] uppercase text-indigo-200 font-semibold">Last Backup</div>
+                <div id="home-last-backup" class="text-xs font-bold mt-0.5">Not yet — Backup Now</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <button type="button" data-jump="tada" class="text-left rounded-2xl p-4 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/60 shadow-sm transition">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mb-2.5"><i data-lucide="indian-rupee" class="w-5 h-5"></i></div>
+            <div class="text-xs text-slate-500 font-semibold">TA / DA Total</div>
+            <div id="stat-home-tada" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">₹0</div>
+          </button>
+          <button type="button" data-jump="expenses" class="text-left rounded-2xl p-4 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-cyan-500/60 shadow-sm transition">
+            <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center mb-2.5"><i data-lucide="wallet" class="w-5 h-5"></i></div>
+            <div class="text-xs text-slate-500 font-semibold">Month Expense</div>
+            <div id="stat-home-exp" class="text-lg font-extrabold text-cyan-600 dark:text-cyan-400 mt-0.5">₹0</div>
+          </button>
+          <button type="button" data-jump="youtube" class="text-left rounded-2xl p-4 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-rose-500/60 shadow-sm transition">
+            <div class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center mb-2.5"><i data-lucide="youtube" class="w-5 h-5"></i></div>
+            <div class="text-xs text-slate-500 font-semibold">YouTube Hub</div>
+            <div id="stat-home-yt" class="text-lg font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">0 Videos</div>
+          </button>
+          <button type="button" data-jump="exam" class="text-left rounded-2xl p-4 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-amber-500/60 shadow-sm transition">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center mb-2.5"><i data-lucide="graduation-cap" class="w-5 h-5"></i></div>
+            <div class="text-xs text-slate-500 font-semibold">Exam Journey</div>
+            <div id="stat-home-exam" class="text-lg font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">0% Avg</div>
+          </button>
+          <button type="button" data-jump="docs" class="text-left rounded-2xl p-4 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-sky-500/60 shadow-sm transition">
+            <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center mb-2.5"><i data-lucide="folder-lock" class="w-5 h-5"></i></div>
+            <div class="text-xs text-slate-500 font-semibold">Documents</div>
+            <div id="stat-home-docs" class="text-lg font-extrabold text-sky-600 dark:text-sky-400 mt-0.5">0 Files</div>
+          </button>
+          <button type="button" data-jump="quickinfo" class="text-left rounded-2xl p-4 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-fuchsia-500/60 shadow-sm transition">
+            <div class="w-9 h-9 rounded-xl bg-fuchsia-500/15 text-fuchsia-500 flex items-center justify-center mb-2.5"><i data-lucide="id-card" class="w-5 h-5"></i></div>
+            <div class="text-xs text-slate-500 font-semibold">Quick Info</div>
+            <div id="stat-home-qi" class="text-lg font-extrabold text-fuchsia-600 dark:text-fuchsia-400 mt-0.5">0 Cards</div>
+          </button>
+          <button type="button" data-jump="links" class="text-left rounded-2xl p-4 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-500/60 shadow-sm transition">
+            <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center mb-2.5"><i data-lucide="link-2" class="w-5 h-5"></i></div>
+            <div class="text-xs text-slate-500 font-semibold">Links &amp; Notes</div>
+            <div id="stat-home-links" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">0 Saved</div>
+          </button>
+          <button type="button" data-jump="backup" class="text-left rounded-2xl p-4 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 hover:border-purple-500/60 shadow-sm transition">
+            <div class="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center mb-2.5"><i data-lucide="hard-drive-download" class="w-5 h-5"></i></div>
+            <div class="text-xs text-slate-500 font-semibold">3-Layer Backup</div>
+            <div class="text-lg font-extrabold text-purple-600 dark:text-purple-400 mt-0.5">PDF + JSON</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 2. TA / DA TRACKER (JAN 2027+)                                    -->
+      <!-- ================================================================= -->
+      <section id="sec-tada" class="hidden space-y-4 animate-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="indian-rupee" class="w-5 h-5 text-emerald-500"></i> TA / DA &amp; Daily Travel Allowance</h2>
+            <p class="text-xs text-slate-500">1 जनवरी 2027 से रोज़ाना रिकॉर्ड, समय, रूट (X → Y), ड्यूटी और मासिक Claim PDF</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="tada-month-filter" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold"></select>
+            <button type="button" id="btn-tada-pdf" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-semibold">Claim PDF</button>
+            <button type="button" id="btn-tada-csv" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">Excel (CSV)</button>
+            <button type="button" id="btn-add-tada" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Entry</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800"><div class="text-[11px] text-slate-500">Total TA</div><div id="tada-sum-ta" class="text-lg font-extrabold text-indigo-500 mt-0.5">₹0</div></div>
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800"><div class="text-[11px] text-slate-500">Total DA</div><div id="tada-sum-da" class="text-lg font-extrabold text-violet-500 mt-0.5">₹0</div></div>
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800"><div class="text-[11px] text-slate-500">Grand Total</div><div id="tada-sum-grand" class="text-lg font-extrabold text-emerald-500 mt-0.5">₹0</div></div>
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800"><div class="text-[11px] text-slate-500">Total KM</div><div id="tada-sum-km" class="text-lg font-extrabold text-amber-500 mt-0.5">0 km</div></div>
+        </div>
+
+        <div id="tada-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 3. PERSONAL EXPENSE & SAVINGS TRACKER                             -->
+      <!-- ================================================================= -->
+      <section id="sec-expenses" class="hidden space-y-4 animate-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="wallet" class="w-5 h-5 text-cyan-500"></i> Personal Expenses &amp; Savings</h2>
+            <p class="text-xs text-slate-500">मासिक आय, खर्च और बचत का आसान निजी हिसाब</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="exp-month-filter" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold"></select>
+            <button type="button" id="btn-exp-csv" class="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">CSV</button>
+            <button type="button" id="btn-add-exp" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Add</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800"><div class="text-[11px] text-slate-500">Income</div><div id="exp-sum-inc" class="text-base sm:text-lg font-extrabold text-emerald-500 mt-0.5">₹0</div></div>
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800"><div class="text-[11px] text-slate-500">Expense</div><div id="exp-sum-out" class="text-base sm:text-lg font-extrabold text-rose-500 mt-0.5">₹0</div></div>
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800"><div class="text-[11px] text-slate-500">Savings</div><div id="exp-sum-sav" class="text-base sm:text-lg font-extrabold text-indigo-500 mt-0.5">₹0</div></div>
+        </div>
+        <div id="expenses-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 4. YOUTUBE CHANNEL HUB                                            -->
+      <!-- ================================================================= -->
+      <section id="sec-youtube" class="hidden space-y-4 animate-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="youtube" class="w-5 h-5 text-rose-500"></i> YouTube Channel Hub</h2>
+            <p class="text-xs text-slate-500">अगले वीडियो के टॉपिक्स, स्क्रिप्ट प्लानिंग, टाइटल और अलग थंबनेल फोटो</p>
+          </div>
+          <button type="button" id="btn-add-yt" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Video Plan</button>
+        </div>
+        <div id="yt-filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button type="button" data-yt-filter="All" class="yt-fbtn px-3 py-1.5 rounded-full text-xs font-semibold">All</button>
+          <button type="button" data-yt-filter="Next Topic" class="yt-fbtn px-3 py-1.5 rounded-full text-xs font-semibold">Next Topic</button>
+          <button type="button" data-yt-filter="Scripting" class="yt-fbtn px-3 py-1.5 rounded-full text-xs font-semibold">Scripting</button>
+          <button type="button" data-yt-filter="Ready" class="yt-fbtn px-3 py-1.5 rounded-full text-xs font-semibold">Ready</button>
+          <button type="button" data-yt-filter="Published" class="yt-fbtn px-3 py-1.5 rounded-full text-xs font-semibold">Published</button>
+        </div>
+        <div id="yt-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 5. EXAM PREPARATION JOURNEY                                       -->
+      <!-- ================================================================= -->
+      <section id="sec-exam" class="hidden space-y-5 animate-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="graduation-cap" class="w-5 h-5 text-amber-500"></i> Exam Preparation Journey</h2>
+            <p class="text-xs text-slate-500">सिलेबस प्रोग्रेस, मॉक टेस्ट स्कोर, और रिविज़न ट्रैकर</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-add-subject" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold">+ Subject</button>
+            <button type="button" id="btn-add-mock" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">+ Mock / Log</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-2xl p-4 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 space-y-3">
+            <h3 class="text-sm font-bold">Subjects &amp; Syllabus Progress</h3>
+            <div id="exam-subjects-list" class="space-y-3"></div>
+          </div>
+          <div class="rounded-2xl p-4 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 space-y-3">
+            <h3 class="text-sm font-bold">Mock Tests &amp; Study Logs</h3>
+            <div id="exam-logs-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 6. IMPORTANT DOCUMENTS LOCKER                                     -->
+      <!-- ================================================================= -->
+      <section id="sec-docs" class="hidden space-y-4 animate-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="folder-lock" class="w-5 h-5 text-sky-500"></i> Important Documents Locker</h2>
+            <p class="text-xs text-slate-500">2FA प्राइवेट स्टोरेज (PDF / Photos / Certificates — 1 GB फ्री)</p>
+          </div>
+          <button type="button" id="btn-add-doc" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload File</button>
+        </div>
+        <div id="docs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 7. QUICK INFO CARDS (1-TAP COPY + MASK)                           -->
+      <!-- ================================================================= -->
+      <section id="sec-quickinfo" class="hidden space-y-4 animate-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="id-card" class="w-5 h-5 text-fuchsia-500"></i> Quick Info Cards</h2>
+            <p class="text-xs text-slate-500">गाड़ी नंबर, ब्लड ग्रुप, बेसिक डिटेल्स — डिफ़ॉल्ट रूप से छिपी हुई, 1-टैप कॉपी के साथ</p>
+          </div>
+          <button type="button" id="btn-add-qi" class="px-3.5 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Card</button>
+        </div>
+        <div id="qi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 8. USEFUL LINKS, NOTES & REMINDERS                                -->
+      <!-- ================================================================= -->
+      <section id="sec-links" class="hidden space-y-4 animate-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <button type="button" data-subtab="bookmarks" class="subtab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold">Links</button>
+            <button type="button" data-subtab="notes" class="subtab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold">Notes</button>
+            <button type="button" data-subtab="reminders" class="subtab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold">Reminders</button>
+          </div>
+          <button type="button" id="btn-add-core" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">+ Add Link</button>
+        </div>
+        <div id="subpanel-bookmarks" class="space-y-3">
+          <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+          <div id="links-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+        <div id="subpanel-notes" class="hidden">
+          <div id="notes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+        <div id="subpanel-reminders" class="hidden space-y-3">
+          <div id="reminders-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 9. 3-LAYER BACKUP & OFFLINE CENTER                                -->
+      <!-- ================================================================= -->
+      <section id="sec-backup" class="hidden space-y-4 animate-in">
+        <div>
+          <h2 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="hard-drive-download" class="w-5 h-5 text-purple-500"></i> 3-Layer Backup &amp; Offline Center</h2>
+          <p class="text-xs text-slate-500">सारा डेटा PDF, JSON और Excel में डाउनलोड करके अपने फोन या पेनड्राइव में हमेशा सुरक्षित रखें।</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-2xl p-5 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-rose-500">1. Full PDF Backup</h3>
+              <p class="text-xs text-slate-500 mt-1">सारे Links, Notes, Reminders, TA/DA, Expenses, YouTube Scripts, Exam &amp; Quick Info की साफ PDF फाइल।</p>
+            </div>
+            <button type="button" id="btn-backup-full-pdf" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">Download Complete PDF</button>
+          </div>
+          <div class="rounded-2xl p-5 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-indigo-500">2. Full JSON Backup</h3>
+              <p class="text-xs text-slate-500 mt-1">पूरे लॉकर की `.json` फाइल — इसे पेनड्राइव में रखें और बिना इंटरनेट के Offline Viewer में खोलें।</p>
+            </div>
+            <button type="button" id="btn-backup-full-json" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Download Full JSON</button>
+          </div>
+          <div class="rounded-2xl p-5 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-emerald-500">3. Excel (CSV) Sheets</h3>
+              <p class="text-xs text-slate-500 mt-1">TA/DA 2027 और Personal Expenses को Excel/Google Sheets में एनालाइज़ करने के लिए डाउनलोड करें।</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="btn-backup-tada-csv" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">TA/DA CSV</button>
+              <button type="button" id="btn-backup-exp-csv" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">Expense CSV</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 10. RECYCLE BIN (TRASH)                                           -->
+      <!-- ================================================================= -->
+      <section id="sec-trash" class="hidden space-y-4 animate-in">
+        <div>
+          <h2 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="trash-2" class="w-5 h-5 text-rose-500"></i> Recycle Bin (Safe Trash)</h2>
+          <p class="text-xs text-slate-500">कोई भी डिलीट की हुई चीज़ यहाँ सुरक्षित रहती है — 1 क्लिक में Restore करें या हमेशा के लिए हटाएँ।</p>
+        </div>
+        <div id="trash-list" class="space-y-2.5"></div>
+      </section>
+
+    </main>
+
+    <!-- FLOATING AI VOICE BUTTON -->
+    <button type="button" id="btn-ai-voice-fab" title="AI Voice Entry (Hindi / Hinglish)"
+      class="fixed bottom-5 right-5 z-30 h-14 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-2xl shadow-indigo-600/40 flex items-center gap-2 font-bold text-xs active:scale-95 transition">
+      <i data-lucide="mic" class="w-5 h-5"></i>
+      <span>AI Voice</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS                                                                -->
+  <!-- ===================================================================== -->
+
+  <!-- MODAL: AI VOICE ASSISTANT -->
+  <div id="modal-ai-voice" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-violet-500"></i> AI Smart Voice Entry</h3>
+        <button type="button" data-close-modal="modal-ai-voice" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400">
+        बोलें या लिखें (उदाहरण: <i>"TA DA me 5 Jan ko 9 baje Lucknow se Kanpur inspection duty add karo, 85 km, TA 900 DA 550, extra info me meeting"</i>)। AI सिर्फ ड्राफ्ट बनाएगा — बिना आपके Confirm के कुछ सेव नहीं होगा।
+      </p>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-start-mic" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="mic" class="w-4 h-4"></i> <span id="mic-btn-label">Tap &amp; Speak (Hindi / Hinglish)</span>
+        </button>
+      </div>
+      <textarea id="ai-voice-transcript" rows="3" placeholder="आपकी बोली हुई बात यहाँ दिखेगी (या सीधे टाइप भी कर सकते हैं)..."
+        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+
+      <div class="flex gap-2">
+        <button type="button" id="btn-parse-voice" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">Understand &amp; Draft Entry</button>
+      </div>
+
+      <!-- Draft Preview & Confirm Box -->
+      <div id="ai-draft-box" class="hidden p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span id="ai-draft-section-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold uppercase"></span>
+          <span id="ai-draft-engine" class="text-[10px] text-slate-400 font-semibold"></span>
+        </div>
+        <div id="ai-draft-fields" class="text-xs space-y-1"></div>
+        <button type="button" id="btn-confirm-ai-save" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Confirm &amp; Save to Vault</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS (GEMINI AI KEY + QUICK PIN) -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Privacy &amp; AI Settings</h3>
+        <button type="button" data-close-modal="modal-settings" class="p-1.5 rounded-xl text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-settings" class="space-y-4">
+        <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 space-y-2.5">
+          <label class="flex items-center justify-between text-xs font-bold cursor-pointer">
+            <span>Enable Gemini AI Voice Parsing</span>
+            <input id="set-ai-enabled" type="checkbox" class="w-4 h-4 accent-indigo-600" />
+          </label>
+          <p class="text-[11px] text-slate-500">OFF रखने पर 100% लोकल पार्सर चलेगा (कोई भी टेक्स्ट बाहरी सर्वर पर नहीं जाएगा)।</p>
+          <input id="set-gemini-key" type="password" placeholder="Optional: Paste free Gemini API Key"
+            class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 space-y-2">
+          <label for="set-quick-pin" class="block text-xs font-bold">1-Tap Privacy Lock PIN (4 Digits)</label>
+          <input id="set-quick-pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="e.g. 1234"
+            class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono tracking-widest" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Save Settings on This Device</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TA/DA ENTRY -->
+  <div id="modal-tada" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modal-tada-title" class="text-base font-bold">Add TA / DA Entry</h3>
+        <button type="button" data-close-modal="modal-tada" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-tada" class="space-y-3">
+        <input type="hidden" id="tada-id" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Date</label><input id="tada-date" type="date" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Time</label><input id="tada-time" type="text" placeholder="09:00 AM - 05:00 PM" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">From (X)</label><input id="tada-from" type="text" required placeholder="Start place" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">To (Y)</label><input id="tada-to" type="text" required placeholder="Destination" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        </div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Duty / Purpose (Z)</label><input id="tada-duty" type="text" required placeholder="e.g. Court / VIP / Inspection Duty" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">KM</label><input id="tada-km" type="number" step="0.1" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">TA (₹)</label><input id="tada-ta" type="number" step="1" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">DA (₹)</label><input id="tada-da" type="number" step="1" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        </div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Extra Information</label><textarea id="tada-extra" rows="2" placeholder="Ticket no., GD/Order ref, remarks..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"></textarea></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Save TA/DA Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPENSE ENTRY -->
+  <div id="modal-exp" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold">Add Expense / Income / Saving</h3>
+        <button type="button" data-close-modal="modal-exp" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-exp" class="space-y-3">
+        <input type="hidden" id="exp-id" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Date</label><input id="exp-date" type="date" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Type</label><select id="exp-type" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"><option value="expense">Expense</option><option value="income">Income</option><option value="saving">Saving / SIP</option></select></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Category</label><input id="exp-cat" type="text" required placeholder="Home, EMI, Fuel, Ration..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Amount (₹)</label><input id="exp-amount" type="number" step="1" min="0" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        </div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Note</label><input id="exp-note" type="text" placeholder="Details..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: YOUTUBE VIDEO PLAN -->
+  <div id="modal-yt" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modal-yt-title" class="text-base font-bold">Add YouTube Video Plan</h3>
+        <button type="button" data-close-modal="modal-yt" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-yt" class="space-y-3">
+        <input type="hidden" id="yt-id" />
+        <input type="hidden" id="yt-existing-thumb" />
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Video Title</label><input id="yt-title" type="text" required placeholder="Catchy video title..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Topic / Idea</label><input id="yt-topic" type="text" placeholder="Next video topic..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Status</label><select id="yt-status" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"><option>Next Topic</option><option>Scripting</option><option>Ready</option><option>Published</option></select></div>
+        </div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Thumbnail Photo (Private Upload)</label><input id="yt-thumb-file" type="file" accept="image/*" class="w-full text-xs" /></div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Full Script &amp; Notes</label><textarea id="yt-script" rows="5" placeholder="Hook, points, CTA..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"></textarea></div>
+        <button type="submit" id="btn-save-yt" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Save Video Plan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXAM SUBJECT -->
+  <div id="modal-subject" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3"><h3 class="text-base font-bold">Subject / Syllabus Progress</h3><button type="button" data-close-modal="modal-subject" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="form-subject" class="space-y-3">
+        <input type="hidden" id="sub-id" />
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Exam Name</label><input id="sub-exam" type="text" required placeholder="e.g. UPESSC / UP SI / Super TET" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Subject</label><input id="sub-name" type="text" required placeholder="e.g. Indian Polity / Math" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Progress (<span id="sub-pct-val">50</span>%)</label><input id="sub-pct" type="range" min="0" max="100" value="50" class="w-full accent-amber-500" /></div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Revision Notes</label><textarea id="sub-notes" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"></textarea></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold">Save Subject</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXAM MOCK / STUDY LOG -->
+  <div id="modal-mock" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3"><h3 class="text-base font-bold">Add Mock Test / Study Log</h3><button type="button" data-close-modal="modal-mock" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="form-mock" class="space-y-3">
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Title / Test Name</label><input id="mock-title" type="text" required placeholder="e.g. Full Mock #5" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Date</label><input id="mock-date" type="date" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+          <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Score / Hours</label><input id="mock-score" type="text" placeholder="118/150 or 3 hrs" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        </div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Key Takeaways / Weak Topics</label><textarea id="mock-notes" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"></textarea></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save Log</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: UPLOAD PRIVATE DOCUMENT -->
+  <div id="modal-doc" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3"><h3 class="text-base font-bold">Upload Private Document</h3><button type="button" data-close-modal="modal-doc" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="form-doc" class="space-y-3">
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Document Name</label><input id="doc-title" type="text" required placeholder="e.g. Marksheet / Order Copy" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Category</label><input id="doc-cat" type="text" value="Personal" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Choose File (PDF / Image / Doc)</label><input id="doc-file" type="file" required class="w-full text-xs" /></div>
+        <button type="submit" id="btn-save-doc" class="w-full py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Upload to 2FA Locker</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: QUICK INFO CARD -->
+  <div id="modal-qi" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3"><h3 class="text-base font-bold">Add Quick Info Card</h3><button type="button" data-close-modal="modal-qi" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="form-qi" class="space-y-3">
+        <input type="hidden" id="qi-id" />
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Label</label><input id="qi-label" type="text" required placeholder="e.g. Bike Number / Blood Group" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Category</label><input id="qi-cat" type="text" value="Personal" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Value (Masked by default)</label><input id="qi-val" type="text" required placeholder="Exact value to copy in 1 tap" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        <div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Extra Note</label><input id="qi-note" type="text" placeholder="Optional..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" /></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-fuchsia-600 text-white text-xs font-bold">Save Quick Info</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT LINK -->
+  <div id="modal-link" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3"><h3 class="text-base font-bold">Save Useful Link</h3><button type="button" data-close-modal="modal-link" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="form-link" class="space-y-3">
+        <input type="hidden" id="link-id" />
+        <input id="link-title" type="text" required placeholder="Website Name" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+        <input id="link-url" type="text" required placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+        <input id="link-cat" type="text" value="General" placeholder="Category" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+        <input id="link-desc" type="text" placeholder="Short Note" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+        <label class="flex items-center gap-2 text-xs"><input id="link-pin" type="checkbox" class="accent-indigo-600" /> Pin to top</label>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save Link</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT NOTE -->
+  <div id="modal-note" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3"><h3 class="text-base font-bold">Save Personal Note</h3><button type="button" data-close-modal="modal-note" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="form-note" class="space-y-3">
+        <input type="hidden" id="note-id" />
+        <input id="note-title" type="text" required placeholder="Title" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+        <textarea id="note-content" rows="4" placeholder="Note text..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"></textarea>
+        <select id="note-color" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"><option value="default">Default</option><option value="amber">Amber</option><option value="blue">Blue</option><option value="emerald">Green</option><option value="rose">Rose</option></select>
+        <label class="flex items-center gap-2 text-xs"><input id="note-pin" type="checkbox" class="accent-indigo-600" /> Pin note</label>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save Note</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT REMINDER -->
+  <div id="modal-rem" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3"><h3 class="text-base font-bold">Save Reminder</h3><button type="button" data-close-modal="modal-rem" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <form id="form-rem" class="space-y-3">
+        <input type="hidden" id="rem-id" />
+        <input id="rem-title" type="text" required placeholder="What to remember?" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="rem-date" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+          <select id="rem-prio" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save Reminder</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DEVICES & SECURITY LOG -->
+  <div id="modal-devices" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-in max-h-[85vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Active Devices (Max 3) &amp; Security Log</h3>
+        <button type="button" data-close-modal="modal-devices" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="devices-list" class="space-y-2"></div>
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+        <h4 class="text-xs font-bold uppercase text-slate-400 mb-2">Recent Security Activity</h4>
+        <div id="security-logs-list" class="space-y-1.5 text-[11px]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM ACTION -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl text-center animate-in">
+      <h3 class="text-base font-bold mb-1">Confirm Action</h3>
+      <p id="confirm-message" class="text-xs text-slate-500 mb-5"></p>
+      <div class="flex gap-2.5">
+        <button type="button" id="btn-confirm-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancel</button>
+        <button type="button" id="btn-confirm-ok" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIG & SAFE STORAGE
+    // =========================================================================
+    const SUPABASE_URL = 'https://mshzesqnroibjovzobun.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_S75GB2CmnSXm1PSHghsmRQ_3J8Bnnk5';
+    const USERNAME_DOMAIN = '@vault.local';
+    const STORAGE_BUCKET = 'vault-files';
+
+    const memStore = {};
+    function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return memStore[k] || null; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { memStore[k] = v; } }
+
+    let sb = null;
+    try {
+      if (window.supabase && window.supabase.createClient) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+        });
+      }
+    } catch (e) { sb = null; }
+
+    const state = {
+      offlineMode: false,
+      user: null,
+      activeNav: 'home',
+      coreSubtab: 'bookmarks',
+      linkCat: 'All',
+      ytFilter: 'All',
+      tadaMonth: 'All',
+      expMonth: 'All',
+      revealedQi: {},
+      thumbUrls: {},
+      enrollFactorId: null,
+      verifyFactorId: null,
+      pendingConfirmFn: null,
+      pendingAiDraft: null,
+      bookmarks: [], notes: [], reminders: [],
+      tada: [], expenses: [], youtube: [],
+      subjects: [], examLogs: [], docs: [], quickInfo: [],
+      devices: [], securityLogs: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function refreshIcons() { if (window.lucide && window.lucide.createIcons) window.lucide.createIcons(); }
+    function todayIso() { return new Date().toISOString().slice(0, 10); }
+    function normalizeUrl(u) { const t = (u||'').trim(); return !t ? '' : (/^https?:\/\//i.test(t) ? t : 'https://' + t); }
+    function getHost(u) { try { return new URL(u).hostname.replace(/^www\./,''); } catch (e) { return u; } }
+
+    function getDeviceId() {
+      let id = safeGet('my_vault_device_id');
+      if (!id) {
+        id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2,9);
+        safeSet('my_vault_device_id', id);
+      }
+      return id;
+    }
+    function getDeviceName() {
+      const ua = navigator.userAgent || '';
+      const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'Mac' : 'Linux';
+      const br = /Edg/i.test(ua) ? 'Edge' : /Chrome/i.test(ua) ? 'Chrome' : /Firefox/i.test(ua) ? 'Firefox' : 'Safari';
+      return `${os} • ${br}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const cls = type === 'success' ? 'bg-emerald-600 text-white' : type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-xl text-center animate-in ${cls}`;
+      el.textContent = msg;
+      $('toast-box').appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function copyText(text, msg = 'Copied!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg, 'success')).catch(() => fallbackCopy(text, msg));
+      } else fallbackCopy(text, msg);
+    }
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(msg, 'success'); } catch (e) { showToast('Copy failed', 'error'); }
+      ta.remove();
+    }
+
+    // Theme
+    document.documentElement.classList.toggle('dark', (safeGet('my_vault_theme') || 'dark') === 'dark');
+    $('btn-theme-toggle').addEventListener('click', () => {
+      const d = document.documentElement.classList.toggle('dark');
+      safeSet('my_vault_theme', d ? 'dark' : 'light');
+      refreshIcons();
+    });
+
+    // Modals & Confirm
+    function openModal(id) { $(id).classList.remove('hidden'); refreshIcons(); }
+    function closeModal(id) { $(id).classList.add('hidden'); }
+    document.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', () => closeModal(b.getAttribute('data-close-modal'))));
+
+    function askConfirm(msg, fn) {
+      $('confirm-message').textContent = msg;
+      state.pendingConfirmFn = fn;
+      openModal('modal-confirm');
+    }
+    $('btn-confirm-cancel').addEventListener('click', () => { state.pendingConfirmFn = null; closeModal('modal-confirm'); });
+    $('btn-confirm-ok').addEventListener('click', async () => {
+      const fn = state.pendingConfirmFn; state.pendingConfirmFn = null; closeModal('modal-confirm');
+      if (fn) await fn();
+    });
+
+    // =========================================================================
+    // 1-TAP PRIVACY LOCK (4-DIGIT QUICK PIN)
+    // =========================================================================
+    $('btn-privacy-lock').addEventListener('click', () => {
+      const pin = safeGet('my_vault_quick_pin');
+      if (!pin) {
+        openModal('modal-settings');
+        showToast('पहले 4-digit Quick PIN सेट करें!', 'info');
+        return;
+      }
+      $('input-pin-unlock').value = '';
+      $('pin-error-msg').classList.add('hidden');
+      $('privacy-shield').classList.remove('hidden');
+      $('input-pin-unlock').focus();
+      refreshIcons();
+    });
+
+    $('form-pin-unlock').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = $('input-pin-unlock').value.trim();
+      const saved = safeGet('my_vault_quick_pin');
+      if (entered === saved) {
+        $('privacy-shield').classList.add('hidden');
+        $('input-pin-unlock').value = '';
+      } else {
+        $('pin-error-msg').textContent = 'Wrong PIN. Try again.';
+        $('pin-error-msg').classList.remove('hidden');
+      }
+    });
+
+    // Settings Modal
+    $('btn-open-settings').addEventListener('click', () => {
+      $('set-ai-enabled').checked = safeGet('my_vault_ai_enabled') === 'true';
+      $('set-gemini-key').value = safeGet('my_vault_gemini_key') || '';
+      $('set-quick-pin').value = safeGet('my_vault_quick_pin') || '';
+      openModal('modal-settings');
+    });
+    $('form-settings').addEventListener('submit', (e) => {
+      e.preventDefault();
+      safeSet('my_vault_ai_enabled', $('set-ai-enabled').checked ? 'true' : 'false');
+      safeSet('my_vault_gemini_key', $('set-gemini-key').value.trim());
+      const pin = $('set-quick-pin').value.trim();
+      if (pin && /^\d{4}$/.test(pin)) safeSet('my_vault_quick_pin', pin);
+      closeModal('modal-settings');
+      showToast('Settings saved securely on this device!', 'success');
+    });
+
+    // =========================================================================
+    // AUTH & 2FA FLOW + OFFLINE VIEWER
+    // =========================================================================
+    function showScreen(name) {
+      $('view-loading').classList.toggle('hidden', name !== 'loading');
+      $('view-auth').classList.toggle('hidden', name !== 'auth');
+      $('view-app').classList.toggle('hidden', name !== 'app');
+      refreshIcons();
+    }
+    function showAuthStep(step) {
+      $('form-login').classList.toggle('hidden', step !== 'login');
+      $('form-mfa-enroll').classList.toggle('hidden', step !== 'enroll');
+      $('form-mfa-verify').classList.toggle('hidden', step !== 'verify');
+      refreshIcons();
+    }
+    function setAuthAlert(msg) {
+      const box = $('auth-alert');
+      box.textContent = msg || '';
+      box.classList.toggle('hidden', !msg);
+    }
+
+    $('btn-toggle-pw').addEventListener('click', () => {
+      const i = $('input-password'); i.type = i.type === 'password' ? 'text' : 'password';
+    });
+
+    // Offline JSON Viewer
+    $('input-offline-file').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const d = JSON.parse(reader.result);
+          state.offlineMode = true;
+          state.bookmarks = d.bookmarks || [];
+          state.notes = d.notes || [];
+          state.reminders = d.reminders || [];
+          state.tada = d.tada || [];
+          state.expenses = d.expenses || [];
+          state.youtube = d.youtube || [];
+          state.subjects = d.subjects || [];
+          state.examLogs = d.examLogs || [];
+          state.quickInfo = d.quickInfo || [];
+          state.docs = d.docs || [];
+          $('offline-banner').classList.remove('hidden');
+          $('header-status-text').textContent = 'Offline Backup Mode';
+          showScreen('app');
+          switchNav('home');
+          renderAll();
+          showToast('Offline backup loaded successfully!', 'success');
+        } catch (err) {
+          setAuthAlert('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    $('btn-exit-offline').addEventListener('click', () => {
+      state.offlineMode = false;
+      $('offline-banner').classList.add('hidden');
+      showScreen('auth');
+      showAuthStep('login');
+    });
+
+    async function checkSessionAndBoot() {
+      if (!sb) { showScreen('auth'); showAuthStep('login'); return; }
+      showScreen('loading');
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) { showScreen('auth'); showAuthStep('login'); return; }
+        state.user = session.user;
+        await handlePostPasswordAuth();
+      } catch (e) {
+        showScreen('auth'); showAuthStep('login');
+        setAuthAlert('Network error. You can still open an Offline Backup File below.');
+      }
+    }
+
+    async function handlePostPasswordAuth() {
+      const { data: aal, error: aErr } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aErr) { showScreen('auth'); showAuthStep('login'); setAuthAlert(aErr.message); return; }
+      if (aal.currentLevel === 'aal2') { await verifyDeviceAndEnterApp(false); return; }
+
+      const { data: fac } = await sb.auth.mfa.listFactors();
+      const verified = (fac?.totp || []).find((f) => f.status === 'verified');
+      if (verified) {
+        state.verifyFactorId = verified.id;
+        showScreen('auth'); showAuthStep('verify'); $('input-verify-code').focus();
+      } else {
+        for (const f of (fac?.all || []).filter((x) => x.status === 'unverified')) {
+          await sb.auth.mfa.unenroll({ factorId: f.id });
+        }
+        const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'MJ Yaduvanshi Vault' });
+        if (error) { showScreen('auth'); showAuthStep('login'); setAuthAlert(error.message); return; }
+        state.enrollFactorId = data.id;
+        $('mfa-qr-img').src = data.totp.qr_code;
+        $('mfa-secret-text').textContent = data.totp.secret;
+        showScreen('auth'); showAuthStep('enroll');
+      }
+    }
+
+    $('btn-copy-secret').addEventListener('click', () => copyText($('mfa-secret-text').textContent.trim(), 'Setup key copied!'));
+
+    $('form-login').addEventListener('submit', async (e) => {
+      e.preventDefault(); setAuthAlert('');
+      if (!sb) { setAuthAlert('Internet required to log in.'); return; }
+      const raw = $('input-username').value.trim();
+      const pw = $('input-password').value;
+      const email = raw.includes('@') ? raw.toLowerCase() : (raw.toLowerCase() + USERNAME_DOMAIN);
+      $('btn-login-submit').disabled = true;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+      $('btn-login-submit').disabled = false;
+      if (error) { setAuthAlert('Invalid username or password.'); return; }
+      state.user = data.user;
+      await handlePostPasswordAuth();
+    });
+
+    $('form-mfa-enroll').addEventListener('submit', async (e) => {
+      e.preventDefault(); setAuthAlert('');
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: state.enrollFactorId, code: $('input-enroll-code').value.trim() });
+      if (error) { setAuthAlert('Wrong OTP. Try again.'); return; }
+      showToast('2FA Activated!', 'success');
+      await verifyDeviceAndEnterApp(true);
+    });
+
+    $('form-mfa-verify').addEventListener('submit', async (e) => {
+      e.preventDefault(); setAuthAlert('');
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: state.verifyFactorId, code: $('input-verify-code').value.trim() });
+      if (error) { setAuthAlert('Invalid or expired OTP.'); return; }
+      await verifyDeviceAndEnterApp(true);
+    });
+
+    async function cancelAuth() { setAuthAlert(''); if (sb) await sb.auth.signOut({ scope: 'local' }); showScreen('auth'); showAuthStep('login'); }
+    $('btn-enroll-cancel').addEventListener('click', cancelAuth);
+    $('btn-verify-cancel').addEventListener('click', cancelAuth);
+
+    async function verifyDeviceAndEnterApp(isFreshLogin) {
+      const { data, error } = await sb.rpc('register_device', { p_device_id: getDeviceId(), p_device_name: getDeviceName() });
+      if (error || !data || data.status !== 'OK') {
+        await sb.auth.signOut({ scope: 'local' });
+        showScreen('auth'); showAuthStep('login');
+        setAuthAlert(data?.status === 'LIMIT_REACHED'
+          ? 'अधिकतम 3 डिवाइस पहले से लॉगिन हैं! नए डिवाइस के लिए पहले किसी पुराने डिवाइस से Log Out करें।'
+          : '2FA verification required.');
+        return;
+      }
+      if (isFreshLogin) {
+        sb.from('security_logs').insert({ action: '2FA Login', device_name: getDeviceName() }).then(() => {});
+      }
+      const u = (state.user?.email || '').replace(USERNAME_DOMAIN, '');
+      $('header-status-text').textContent = `${u} • 2FA Active`;
+      showScreen('app');
+      switchNav('home');
+      await loadAllData();
+    }
+
+    $('btn-logout').addEventListener('click', () => {
+      if (state.offlineMode) { $('btn-exit-offline').click(); return; }
+      askConfirm('Log out from this device? Your other logged-in devices will stay active.', async () => {
+        await sb.from('active_devices').delete().eq('device_id', getDeviceId());
+        await sb.auth.signOut({ scope: 'local' });
+        showScreen('auth'); showAuthStep('login');
+        showToast('Logged out safely');
+      });
+    });
+
+    // =========================================================================
+    // DATA LOADING & RENDERING
+    // =========================================================================
+    async function loadAllData() {
+      if (state.offlineMode || !sb) return;
+      const queries = await Promise.all([
+        sb.from('bookmarks').select('*').order('is_pinned', { ascending: false }).order('created_at', { ascending: false }),
+        sb.from('notes').select('*').order('is_pinned', { ascending: false }).order('updated_at', { ascending: false }),
+        sb.from('reminders').select('*').order('is_done', { ascending: true }).order('due_date', { ascending: true, nullsFirst: false }),
+        sb.from('tada_entries').select('*').order('travel_date', { ascending: false }),
+        sb.from('expenses').select('*').order('entry_date', { ascending: false }),
+        sb.from('youtube_videos').select('*').order('created_at', { ascending: false }),
+        sb.from('exam_subjects').select('*').order('updated_at', { ascending: false }),
+        sb.from('exam_logs').select('*').order('log_date', { ascending: false }),
+        sb.from('vault_documents').select('*').order('created_at', { ascending: false }),
+        sb.from('quick_info').select('*').order('created_at', { ascending: false }),
+        sb.from('active_devices').select('*').order('last_seen', { ascending: false }),
+        sb.from('security_logs').select('*').order('created_at', { ascending: false }).limit(15)
+      ]);
+
+      const devices = queries[10].data || [];
+      if (devices.length && !devices.some((d) => d.device_id === getDeviceId())) {
+        await sb.auth.signOut({ scope: 'local' });
+        showScreen('auth'); showAuthStep('login');
+        setAuthAlert('This device was remotely logged out from another device.');
+        return;
+      }
+
+      state.bookmarks = queries[0].data || [];
+      state.notes = queries[1].data || [];
+      state.reminders = queries[2].data || [];
+      state.tada = queries[3].data || [];
+      state.expenses = queries[4].data || [];
+      state.youtube = queries[5].data || [];
+      state.subjects = queries[6].data || [];
+      state.examLogs = queries[7].data || [];
+      state.docs = queries[8].data || [];
+      state.quickInfo = queries[9].data || [];
+      state.devices = devices;
+      state.securityLogs = queries[11].data || [];
+
+      // Load signed thumbnail URLs for active YouTube videos
+      for (const v of state.youtube.filter((x) => !x.deleted_at && x.thumbnail_path)) {
+        if (!state.thumbUrls[v.thumbnail_path]) {
+          const { data } = await sb.storage.from(STORAGE_BUCKET).createSignedUrl(v.thumbnail_path, 3600);
+          if (data?.signedUrl) state.thumbUrls[v.thumbnail_path] = data.signedUrl;
+        }
+      }
+
+      renderAll();
+    }
+
+    function activeItems(arr) { return arr.filter((x) => !x.deleted_at); }
+
+    function renderAll() {
+      const bA = activeItems(state.bookmarks), nA = activeItems(state.notes), rA = activeItems(state.reminders);
+      const tA = activeItems(state.tada), eA = activeItems(state.expenses), yA = activeItems(state.youtube);
+      const sA = activeItems(state.subjects), dA = activeItems(state.docs), qA = activeItems(state.quickInfo);
+
+      const tadaGrand = tA.reduce((acc, r) => acc + Number(r.ta_amount || 0) + Number(r.da_amount || 0), 0);
+      const curMonth = todayIso().slice(0, 7);
+      const expMonthSum = eA.filter((x) => x.entry_type === 'expense' && (x.entry_date || '').startsWith(curMonth)).reduce((a, x) => a + Number(x.amount || 0), 0);
+      const avgExam = sA.length ? Math.round(sA.reduce((a, s) => a + Number(s.progress || 0), 0) / sA.length) : 0;
+
+      $('stat-home-tada').textContent = '₹' + tadaGrand.toLocaleString('en-IN');
+      $('stat-home-exp').textContent = '₹' + expMonthSum.toLocaleString('en-IN');
+      $('stat-home-yt').textContent = `${yA.length} Videos`;
+      $('stat-home-exam').textContent = `${avgExam}% Avg`;
+      $('stat-home-docs').textContent = `${dA.length} Files`;
+      $('stat-home-qi').textContent = `${qA.length} Cards`;
+      $('stat-home-links').textContent = `${bA.length + nA.length} Saved`;
+      $('device-count-badge').textContent = `${state.devices.length || 1}/3`;
+
+      const lastBk = safeGet('my_vault_last_backup');
+      $('home-last-backup').textContent = lastBk ? `${lastBk} • Safe` : 'Tap to Backup Now';
+
+      renderTaDa();
+      renderExpenses();
+      renderYouTube();
+      renderExam();
+      renderDocs();
+      renderQuickInfo();
+      renderCoreVault();
+      renderTrash();
+      renderDevicesAndLogs();
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // NAVIGATION & GLOBAL SEARCH
+    // =========================================================================
+    function switchNav(name) {
+      state.activeNav = name;
+      ['home','tada','expenses','youtube','exam','docs','quickinfo','links','backup','trash'].forEach((s) => {
+        $('sec-' + s).classList.toggle('hidden', s !== name);
+      });
+      document.querySelectorAll('.nav-pill').forEach((btn) => {
+        const active = btn.getAttribute('data-nav') === name;
+        btn.className = active
+          ? 'nav-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-md'
+          : 'nav-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300';
+      });
+      refreshIcons();
+    }
+    document.querySelectorAll('.nav-pill').forEach((b) => b.addEventListener('click', () => switchNav(b.getAttribute('data-nav'))));
+    document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => switchNav(b.getAttribute('data-jump'))));
+
+    $('input-global-search').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const box = $('global-search-results');
+      if (!q) { box.classList.add('hidden'); return; }
+      const hits = [];
+      activeItems(state.bookmarks).forEach((x) => { if (`${x.title} ${x.url} ${x.category}`.toLowerCase().includes(q)) hits.push({ sec: 'links', label: 'Link', title: x.title, sub: x.url }); });
+      activeItems(state.notes).forEach((x) => { if (`${x.title} ${x.content}`.toLowerCase().includes(q)) hits.push({ sec: 'links', label: 'Note', title: x.title, sub: x.content.slice(0, 60) }); });
+      activeItems(state.tada).forEach((x) => { if (`${x.travel_date} ${x.from_place} ${x.to_place} ${x.duty} ${x.extra_info}`.toLowerCase().includes(q)) hits.push({ sec: 'tada', label: 'TA/DA', title: `${x.travel_date}: ${x.from_place} → ${x.to_place}`, sub: x.duty }); });
+      activeItems(state.expenses).forEach((x) => { if (`${x.category} ${x.note} ${x.entry_date}`.toLowerCase().includes(q)) hits.push({ sec: 'expenses', label: 'Expense', title: `${x.category} (₹${x.amount})`, sub: x.note || x.entry_date }); });
+      activeItems(state.youtube).forEach((x) => { if (`${x.title} ${x.topic} ${x.script}`.toLowerCase().includes(q)) hits.push({ sec: 'youtube', label: 'YouTube', title: x.title, sub: x.status }); });
+      activeItems(state.subjects).forEach((x) => { if (`${x.exam_name} ${x.subject_name} ${x.notes}`.toLowerCase().includes(q)) hits.push({ sec: 'exam', label: 'Exam', title: `${x.exam_name} • ${x.subject_name}`, sub: `${x.progress}%` }); });
+      activeItems(state.quickInfo).forEach((x) => { if (`${x.label} ${x.category} ${x.note}`.toLowerCase().includes(q)) hits.push({ sec: 'quickinfo', label: 'Quick Info', title: x.label, sub: x.category }); });
+      activeItems(state.docs).forEach((x) => { if (`${x.title} ${x.category}`.toLowerCase().includes(q)) hits.push({ sec: 'docs', label: 'Doc', title: x.title, sub: x.category }); });
+
+      box.classList.remove('hidden');
+      box.innerHTML = hits.length
+        ? hits.slice(0, 10).map((h) => `<button type="button" data-search-go="${h.sec}" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-xs font-bold truncate">${esc(h.title)}</div><div class="text-[11px] text-slate-400 truncate">${esc(h.sub)}</div></div><span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 text-[10px] font-bold shrink-0">${h.label}</span></button>`).join('')
+        : '<p class="text-xs text-slate-400 text-center py-2">No matching items found.</p>';
+    });
+    $('global-search-results').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-search-go]');
+      if (!btn) return;
+      $('global-search-results').classList.add('hidden');
+      $('input-global-search').value = '';
+      switchNav(btn.getAttribute('data-search-go'));
+    });
+
+    // Helper: Soft Delete
+    function softDelete(table, id, label) {
+      if (state.offlineMode) { showToast('Offline mode is read-only'); return; }
+      askConfirm(`Move "${label}" to Recycle Bin? You can restore it anytime.`, async () => {
+        const { error } = await sb.from(table).update({ deleted_at: new Date().toISOString() }).eq('id', id);
+        if (error) showToast(error.message, 'error');
+        else { showToast('Moved to Recycle Bin', 'info'); await loadAllData(); }
+      });
+    }
+
+    // =========================================================================
+    // TA/DA SECTION
+    // =========================================================================
+    function renderTaDa() {
+      const items = activeItems(state.tada);
+      const months = ['All', ...Array.from(new Set(items.map((x) => (x.travel_date || '').slice(0, 7)).filter(Boolean)))];
+      if (!months.includes(state.tadaMonth)) state.tadaMonth = 'All';
+      $('tada-month-filter').innerHTML = months.map((m) => `<option value="${m}" ${m === state.tadaMonth ? 'selected' : ''}>${m === 'All' ? 'All Months' : m}</option>`).join('');
+
+      const list = items.filter((x) => state.tadaMonth === 'All' || (x.travel_date || '').startsWith(state.tadaMonth));
+      const ta = list.reduce((a, x) => a + Number(x.ta_amount || 0), 0);
+      const da = list.reduce((a, x) => a + Number(x.da_amount || 0), 0);
+      const km = list.reduce((a, x) => a + Number(x.km || 0), 0);
+      $('tada-sum-ta').textContent = '₹' + ta.toLocaleString('en-IN');
+      $('tada-sum-da').textContent = '₹' + da.toLocaleString('en-IN');
+      $('tada-sum-grand').textContent = '₹' + (ta + da).toLocaleString('en-IN');
+      $('tada-sum-km').textContent = km.toFixed(1) + ' km';
+
+      $('tada-list').innerHTML = list.length ? list.map((r) => `
+        <div class="rounded-2xl p-4 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">${esc(r.travel_date)}</span>
+              ${r.travel_time ? `<span class="text-[11px] text-slate-400 font-medium">${esc(r.travel_time)}</span>` : ''}
+            </div>
+            <div class="text-sm font-bold">${esc(r.from_place)} → ${esc(r.to_place)} <span class="text-indigo-500 font-semibold">(${esc(r.duty)})</span></div>
+            ${r.extra_info ? `<p class="text-xs text-slate-500 dark:text-slate-400">${esc(r.extra_info)}</p>` : ''}
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+            <div class="text-right text-xs">
+              <div class="font-extrabold text-emerald-600 dark:text-emerald-400">₹${Number(r.ta_amount||0) + Number(r.da_amount||0)}</div>
+              <div class="text-[10px] text-slate-400">TA ₹${r.ta_amount||0} • DA ₹${r.da_amount||0} • ${r.km||0} km</div>
+            </div>
+            <button type="button" data-tada-edit="${r.id}" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-indigo-500"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+            <button type="button" data-tada-del="${r.id}" class="p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-8">No TA/DA entries yet. Click + Add Entry or use AI Voice!</p>';
+    }
+
+    $('tada-month-filter').addEventListener('change', (e) => { state.tadaMonth = e.target.value; renderTaDa(); refreshIcons(); });
+    $('btn-add-tada').addEventListener('click', () => {
+      $('tada-id').value = ''; $('tada-date').value = todayIso() < '2027-01-01' ? '2027-01-01' : todayIso();
+      $('tada-time').value = ''; $('tada-from').value = ''; $('tada-to').value = ''; $('tada-duty').value = '';
+      $('tada-km').value = '0'; $('tada-ta').value = '0'; $('tada-da').value = '0'; $('tada-extra').value = '';
+      openModal('modal-tada');
+    });
+    $('form-tada').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (state.offlineMode) return;
+      const id = $('tada-id').value;
+      const payload = {
+        travel_date: $('tada-date').value,
+        travel_time: $('tada-time').value.trim(),
+        from_place: $('tada-from').value.trim(),
+        to_place: $('tada-to').value.trim(),
+        duty: $('tada-duty').value.trim(),
+        km: Number($('tada-km').value || 0),
+        ta_amount: Number($('tada-ta').value || 0),
+        da_amount: Number($('tada-da').value || 0),
+        extra_info: $('tada-extra').value.trim()
+      };
+      const res = id ? await sb.from('tada_entries').update(payload).eq('id', id) : await sb.from('tada_entries').insert(payload);
+      if (res.error) showToast(res.error.message, 'error');
+      else { closeModal('modal-tada'); showToast('TA/DA saved!', 'success'); await loadAllData(); }
+    });
+    $('tada-list').addEventListener('click', (e) => {
+      const eb = e.target.closest('[data-tada-edit]');
+      if (eb) {
+        const r = state.tada.find((x) => x.id === eb.getAttribute('data-tada-edit'));
+        if (!r) return;
+        $('tada-id').value = r.id; $('tada-date').value = r.travel_date; $('tada-time').value = r.travel_time || '';
+        $('tada-from').value = r.from_place; $('tada-to').value = r.to_place; $('tada-duty').value = r.duty;
+        $('tada-km').value = r.km; $('tada-ta').value = r.ta_amount; $('tada-da').value = r.da_amount; $('tada-extra').value = r.extra_info || '';
+        openModal('modal-tada');
+      }
+      const db = e.target.closest('[data-tada-del]');
+      if (db) softDelete('tada_entries', db.getAttribute('data-tada-del'), 'TA/DA Entry');
+    });
+
+    // =========================================================================
+    // EXPENSES SECTION
+    // =========================================================================
+    function renderExpenses() {
+      const items = activeItems(state.expenses);
+      const months = ['All', ...Array.from(new Set(items.map((x) => (x.entry_date || '').slice(0, 7)).filter(Boolean)))];
+      if (!months.includes(state.expMonth)) state.expMonth = 'All';
+      $('exp-month-filter').innerHTML = months.map((m) => `<option value="${m}" ${m === state.expMonth ? 'selected' : ''}>${m === 'All' ? 'All Months' : m}</option>`).join('');
+      const list = items.filter((x) => state.expMonth === 'All' || (x.entry_date || '').startsWith(state.expMonth));
+      const inc = list.filter((x) => x.entry_type === 'income').reduce((a, x) => a + Number(x.amount || 0), 0);
+      const out = list.filter((x) => x.entry_type === 'expense').reduce((a, x) => a + Number(x.amount || 0), 0);
+      const sav = list.filter((x) => x.entry_type === 'saving').reduce((a, x) => a + Number(x.amount || 0), 0);
+      $('exp-sum-inc').textContent = '₹' + inc.toLocaleString('en-IN');
+      $('exp-sum-out').textContent = '₹' + out.toLocaleString('en-IN');
+      $('exp-sum-sav').textContent = '₹' + sav.toLocaleString('en-IN');
+
+      $('expenses-list').innerHTML = list.length ? list.map((x) => `
+        <div class="rounded-2xl p-3.5 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-bold">${esc(x.category)} <span class="text-[10px] text-slate-400 font-normal">• ${esc(x.entry_date)}</span></div>
+            ${x.note ? `<p class="text-[11px] text-slate-500 truncate">${esc(x.note)}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="text-sm font-extrabold ${x.entry_type === 'income' ? 'text-emerald-500' : x.entry_type === 'saving' ? 'text-indigo-500' : 'text-rose-500'}">
+              ${x.entry_type === 'expense' ? '-' : '+'}₹${Number(x.amount || 0).toLocaleString('en-IN')}
+            </span>
+            <button type="button" data-exp-del="${x.id}" class="p-1.5 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-8">No expense records yet.</p>';
+    }
+    $('exp-month-filter').addEventListener('change', (e) => { state.expMonth = e.target.value; renderExpenses(); refreshIcons(); });
+    $('btn-add-exp').addEventListener('click', () => { $('exp-id').value = ''; $('exp-date').value = todayIso(); $('exp-cat').value = ''; $('exp-amount').value = ''; $('exp-note').value = ''; openModal('modal-exp'); });
+    $('form-exp').addEventListener('submit', async (e) => {
+      e.preventDefault(); if (state.offlineMode) return;
+      const { error } = await sb.from('expenses').insert({
+        entry_date: $('exp-date').value, entry_type: $('exp-type').value,
+        category: $('exp-cat').value.trim(), amount: Number($('exp-amount').value || 0), note: $('exp-note').value.trim()
+      });
+      if (error) showToast(error.message, 'error');
+      else { closeModal('modal-exp'); showToast('Saved!', 'success'); await loadAllData(); }
+    });
+    $('expenses-list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-exp-del]');
+      if (b) softDelete('expenses', b.getAttribute('data-exp-del'), 'Expense Entry');
+    });
+
+    // =========================================================================
+    // YOUTUBE CHANNEL HUB
+    // =========================================================================
+    function renderYouTube() {
+      document.querySelectorAll('.yt-fbtn').forEach((b) => {
+        const act = b.getAttribute('data-yt-filter') === state.ytFilter;
+        b.className = act ? 'yt-fbtn px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-600 text-white' : 'yt-fbtn px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500';
+      });
+      const list = activeItems(state.youtube).filter((v) => state.ytFilter === 'All' || v.status === state.ytFilter);
+      $('yt-grid').innerHTML = list.length ? list.map((v) => {
+        const thumbUrl = v.thumbnail_path ? state.thumbUrls[v.thumbnail_path] : '';
+        return `
+          <article class="rounded-2xl overflow-hidden bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex flex-col">
+            ${thumbUrl
+              ? `<img src="${esc(thumbUrl)}" alt="Thumbnail" class="w-full h-36 object-cover bg-slate-800" />`
+              : `<div class="h-24 bg-gradient-to-br from-rose-600 to-purple-700 p-3 flex items-end"><span class="px-2 py-0.5 rounded bg-black/30 text-white text-[10px] font-bold">${esc(v.status)}</span></div>`}
+            <div class="p-4 flex-1 flex flex-col justify-between gap-2.5">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase text-rose-500">${esc(v.status)}</span>
+                  <span class="text-[10px] text-slate-400 truncate">${esc(v.topic || '')}</span>
+                </div>
+                <h3 class="text-sm font-bold mt-1">${esc(v.title)}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 whitespace-pre-wrap line-clamp-3 mt-1.5">${esc(v.script || '')}</p>
+              </div>
+              <div class="flex items-center justify-end gap-1 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <button type="button" data-yt-copy="${v.id}" class="p-1.5 text-slate-400 hover:text-indigo-500" title="Copy Script"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-yt-edit="${v.id}" class="p-1.5 text-slate-400 hover:text-indigo-500" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button type="button" data-yt-del="${v.id}" class="p-1.5 text-slate-400 hover:text-rose-500" title="Trash"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          </article>`;
+      }).join('') : '<p class="col-span-full text-xs text-slate-400 text-center py-8">No YouTube video plans yet.</p>';
+    }
+    $('yt-filter-bar').addEventListener('click', (e) => { const b = e.target.closest('[data-yt-filter]'); if (b) { state.ytFilter = b.getAttribute('data-yt-filter'); renderYouTube(); refreshIcons(); } });
+    $('btn-add-yt').addEventListener('click', () => {
+      $('yt-id').value = ''; $('yt-existing-thumb').value = ''; $('yt-title').value = ''; $('yt-topic').value = ''; $('yt-status').value = 'Next Topic'; $('yt-script').value = ''; $('yt-thumb-file').value = '';
+      openModal('modal-yt');
+    });
+    $('form-yt').addEventListener('submit', async (e) => {
+      e.preventDefault(); if (state.offlineMode) return;
+      const btn = $('btn-save-yt'); btn.disabled = true; btn.textContent = 'Saving...';
+      let thumbPath = $('yt-existing-thumb').value || null;
+      const file = $('yt-thumb-file').files[0];
+      if (file) {
+        const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `${state.user.id}/thumbnails/${Date.now()}_${cleanName}`;
+        const up = await sb.storage.from(STORAGE_BUCKET).upload(path, file);
+        if (up.error) { showToast('Thumbnail upload failed: ' + up.error.message, 'error'); btn.disabled = false; btn.textContent = 'Save Video Plan'; return; }
+        thumbPath = path;
+      }
+      const id = $('yt-id').value;
+      const payload = { title: $('yt-title').value.trim(), topic: $('yt-topic').value.trim(), status: $('yt-status').value, script: $('yt-script').value.trim(), thumbnail_path: thumbPath };
+      const res = id ? await sb.from('youtube_videos').update(payload).eq('id', id) : await sb.from('youtube_videos').insert(payload);
+      btn.disabled = false; btn.textContent = 'Save Video Plan';
+      if (res.error) showToast(res.error.message, 'error');
+      else { closeModal('modal-yt'); showToast('Video plan saved!', 'success'); await loadAllData(); }
+    });
+    $('yt-grid').addEventListener('click', (e) => {
+      const cb = e.target.closest('[data-yt-copy]');
+      if (cb) { const v = state.youtube.find((x) => x.id === cb.getAttribute('data-yt-copy')); if (v) copyText(`${v.title}\n\n${v.script}`, 'Script copied!'); }
+      const eb = e.target.closest('[data-yt-edit]');
+      if (eb) {
+        const v = state.youtube.find((x) => x.id === eb.getAttribute('data-yt-edit')); if (!v) return;
+        $('yt-id').value = v.id; $('yt-existing-thumb').value = v.thumbnail_path || ''; $('yt-title').value = v.title; $('yt-topic').value = v.topic || ''; $('yt-status').value = v.status; $('yt-script').value = v.script || ''; $('yt-thumb-file').value = '';
+        openModal('modal-yt');
+      }
+      const db = e.target.closest('[data-yt-del]');
+      if (db) softDelete('youtube_videos', db.getAttribute('data-yt-del'), 'YouTube Plan');
+    });
+
+    // =========================================================================
+    // EXAM PREPARATION JOURNEY
+    // =========================================================================
+    $('sub-pct').addEventListener('input', (e) => $('sub-pct-val').textContent = e.target.value);
+    function renderExam() {
+      const subs = activeItems(state.subjects);
+      $('exam-subjects-list').innerHTML = subs.length ? subs.map((s) => `
+        <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <div><span class="font-bold">${esc(s.subject_name)}</span> <span class="text-slate-400">(${esc(s.exam_name)})</span></div>
+            <div class="flex items-center gap-2"><span class="font-extrabold text-amber-500">${s.progress}%</span><button type="button" data-sub-del="${s.id}" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>
+          </div>
+          <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width:${s.progress}%"></div></div>
+          ${s.notes ? `<p class="text-[11px] text-slate-500">${esc(s.notes)}</p>` : ''}
+        </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-4">Add your exam subjects to track syllabus.</p>';
+
+      const logs = activeItems(state.examLogs);
+      $('exam-logs-list').innerHTML = logs.length ? logs.map((l) => `
+        <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 flex items-start justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold">${esc(l.title)} <span class="text-indigo-500 font-extrabold">${esc(l.score || '')}</span></div>
+            <div class="text-[10px] text-slate-400">${esc(l.log_date)}</div>
+            ${l.notes ? `<p class="text-[11px] text-slate-500 mt-1">${esc(l.notes)}</p>` : ''}
+          </div>
+          <button type="button" data-log-del="${l.id}" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-4">No mock test or study logs yet.</p>';
+    }
+    $('btn-add-subject').addEventListener('click', () => { $('sub-id').value = ''; $('sub-exam').value = ''; $('sub-name').value = ''; $('sub-pct').value = 50; $('sub-pct-val').textContent = '50'; $('sub-notes').value = ''; openModal('modal-subject'); });
+    $('form-subject').addEventListener('submit', async (e) => {
+      e.preventDefault(); if (state.offlineMode) return;
+      const { error } = await sb.from('exam_subjects').insert({ exam_name: $('sub-exam').value.trim(), subject_name: $('sub-name').value.trim(), progress: Number($('sub-pct').value), notes: $('sub-notes').value.trim() });
+      if (error) showToast(error.message, 'error'); else { closeModal('modal-subject'); showToast('Subject saved!', 'success'); await loadAllData(); }
+    });
+    $('btn-add-mock').addEventListener('click', () => { $('mock-title').value = ''; $('mock-date').value = todayIso(); $('mock-score').value = ''; $('mock-notes').value = ''; openModal('modal-mock'); });
+    $('form-mock').addEventListener('submit', async (e) => {
+      e.preventDefault(); if (state.offlineMode) return;
+      const { error } = await sb.from('exam_logs').insert({ title: $('mock-title').value.trim(), log_date: $('mock-date').value, score: $('mock-score').value.trim(), notes: $('mock-notes').value.trim() });
+      if (error) showToast(error.message, 'error'); else { closeModal('modal-mock'); showToast('Log saved!', 'success'); await loadAllData(); }
+    });
+    $('exam-subjects-list').addEventListener('click', (e) => { const b = e.target.closest('[data-sub-del]'); if (b) softDelete('exam_subjects', b.getAttribute('data-sub-del'), 'Subject'); });
+    $('exam-logs-list').addEventListener('click', (e) => { const b = e.target.closest('[data-log-del]'); if (b) softDelete('exam_logs', b.getAttribute('data-log-del'), 'Study Log'); });
+
+    // =========================================================================
+    // PRIVATE DOCUMENTS LOCKER
+    // =========================================================================
+    function renderDocs() {
+      const list = activeItems(state.docs);
+      $('docs-grid').innerHTML = list.length ? list.map((d) => `
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">${esc(d.title)}</div>
+            <div class="text-[11px] text-slate-400">${esc(d.category)} • ${Math.round((d.file_size || 0)/1024)} KB</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-doc-open="${esc(d.file_path)}" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 text-xs font-semibold">Open</button>
+            <button type="button" data-doc-del="${d.id}" class="p-1.5 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        </div>`).join('') : '<p class="col-span-full text-xs text-slate-400 text-center py-8">No private documents uploaded yet.</p>';
+    }
+    $('btn-add-doc').addEventListener('click', () => { $('doc-title').value = ''; $('doc-cat').value = 'Personal'; $('doc-file').value = ''; openModal('modal-doc'); });
+    $('form-doc').addEventListener('submit', async (e) => {
+      e.preventDefault(); if (state.offlineMode) return;
+      const file = $('doc-file').files[0]; if (!file) return;
+      const btn = $('btn-save-doc'); btn.disabled = true; btn.textContent = 'Uploading...';
+      const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${state.user.id}/docs/${Date.now()}_${cleanName}`;
+      const up = await sb.storage.from(STORAGE_BUCKET).upload(path, file);
+      if (up.error) { showToast('Upload failed: ' + up.error.message, 'error'); btn.disabled = false; btn.textContent = 'Upload to 2FA Locker'; return; }
+      const { error } = await sb.from('vault_documents').insert({ title: $('doc-title').value.trim(), category: $('doc-cat').value.trim() || 'Personal', file_path: path, file_size: file.size });
+      btn.disabled = false; btn.textContent = 'Upload to 2FA Locker';
+      if (error) showToast(error.message, 'error'); else { closeModal('modal-doc'); showToast('Document locked safely!', 'success'); await loadAllData(); }
+    });
+    $('docs-grid').addEventListener('click', async (e) => {
+      const ob = e.target.closest('[data-doc-open]');
+      if (ob && !state.offlineMode) {
+        const { data, error } = await sb.storage.from(STORAGE_BUCKET).createSignedUrl(ob.getAttribute('data-doc-open'), 120);
+        if (error || !data?.signedUrl) showToast('Could not open file', 'error');
+        else window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+      }
+      const db = e.target.closest('[data-doc-del]');
+      if (db) softDelete('vault_documents', db.getAttribute('data-doc-del'), 'Document');
+    });
+
+    // =========================================================================
+    // QUICK INFO CARDS (MASKED + 1-TAP COPY)
+    // =========================================================================
+    function renderQuickInfo() {
+      const list = activeItems(state.quickInfo);
+      $('qi-grid').innerHTML = list.length ? list.map((q) => {
+        const shown = !!state.revealedQi[q.id];
+        return `
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold">${esc(q.label)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-fuchsia-500/15 text-fuchsia-500 text-[10px] font-bold">${esc(q.category)}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-xs font-bold tracking-wider truncate">
+              ${shown ? esc(q.info_value) : '••••••••••••'}
+            </div>
+            ${q.note ? `<p class="text-[11px] text-slate-400">${esc(q.note)}</p>` : ''}
+            <div class="flex items-center justify-end gap-1">
+              <button type="button" data-qi-toggle="${q.id}" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">${shown ? 'Hide' : 'Show'}</button>
+              <button type="button" data-qi-copy="${q.id}" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">Copy</button>
+              <button type="button" data-qi-del="${q.id}" class="p-1.5 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>`;
+      }).join('') : '<p class="col-span-full text-xs text-slate-400 text-center py-8">No Quick Info cards yet.</p>';
+    }
+    $('btn-add-qi').addEventListener('click', () => { $('qi-id').value = ''; $('qi-label').value = ''; $('qi-cat').value = 'Personal'; $('qi-val').value = ''; $('qi-note').value = ''; openModal('modal-qi'); });
+    $('form-qi').addEventListener('submit', async (e) => {
+      e.preventDefault(); if (state.offlineMode) return;
+      const { error } = await sb.from('quick_info').insert({ label: $('qi-label').value.trim(), category: $('qi-cat').value.trim() || 'Personal', info_value: $('qi-val').value.trim(), note: $('qi-note').value.trim() });
+      if (error) showToast(error.message, 'error'); else { closeModal('modal-qi'); showToast('Quick Info saved!', 'success'); await loadAllData(); }
+    });
+    $('qi-grid').addEventListener('click', (e) => {
+      const tb = e.target.closest('[data-qi-toggle]');
+      if (tb) { const id = tb.getAttribute('data-qi-toggle'); state.revealedQi[id] = !state.revealedQi[id]; renderQuickInfo(); refreshIcons(); }
+      const cb = e.target.closest('[data-qi-copy]');
+      if (cb) { const q = state.quickInfo.find((x) => x.id === cb.getAttribute('data-qi-copy')); if (q) copyText(q.info_value, `${q.label} copied!`); }
+      const db = e.target.closest('[data-qi-del]');
+      if (db) softDelete('quick_info', db.getAttribute('data-qi-del'), 'Quick Info Card');
+    });
+
+    // =========================================================================
+    // CORE VAULT: LINKS, NOTES, REMINDERS
+    // =========================================================================
+    function setCoreSubtab(t) {
+      state.coreSubtab = t;
+      document.querySelectorAll('.subtab-btn').forEach((b) => {
+        const a = b.getAttribute('data-subtab') === t;
+        b.className = a ? 'subtab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 text-indigo-500 shadow-sm' : 'subtab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-500';
+      });
+      $('subpanel-bookmarks').classList.toggle('hidden', t !== 'bookmarks');
+      $('subpanel-notes').classList.toggle('hidden', t !== 'notes');
+      $('subpanel-reminders').classList.toggle('hidden', t !== 'reminders');
+      $('btn-add-core').textContent = t === 'bookmarks' ? '+ Add Link' : t === 'notes' ? '+ Add Note' : '+ Add Reminder';
+    }
+    document.querySelectorAll('.subtab-btn').forEach((b) => b.addEventListener('click', () => setCoreSubtab(b.getAttribute('data-subtab'))));
+    $('btn-add-core').addEventListener('click', () => {
+      if (state.coreSubtab === 'bookmarks') { $('link-id').value = ''; $('link-title').value = ''; $('link-url').value = ''; $('link-cat').value = 'General'; $('link-desc').value = ''; $('link-pin').checked = false; openModal('modal-link'); }
+      else if (state.coreSubtab === 'notes') { $('note-id').value = ''; $('note-title').value = ''; $('note-content').value = ''; $('note-color').value = 'default'; $('note-pin').checked = false; openModal('modal-note'); }
+      else { $('rem-id').value = ''; $('rem-title').value = ''; $('rem-date').value = ''; $('rem-prio').value = 'medium'; openModal('modal-rem'); }
+    });
+
+    function renderCoreVault() {
+      setCoreSubtab(state.coreSubtab);
+      const bList = activeItems(state.bookmarks);
+      const cats = ['All', ...Array.from(new Set(bList.map((b) => b.category || 'General')))];
+      $('category-pills').innerHTML = cats.map((c) => `<button type="button" data-lcat="${esc(c)}" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold ${c === state.linkCat ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500'}">${esc(c)}</button>`).join('');
+      const fLinks = bList.filter((b) => state.linkCat === 'All' || (b.category || 'General') === state.linkCat);
+      $('links-grid').innerHTML = fLinks.length ? fLinks.map((b) => `
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-2.5">
+          <a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 min-w-0">
+            <img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(getHost(b.url))}&sz=64" alt="" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 p-1 shrink-0" onerror="this.style.visibility='hidden'" />
+            <div class="min-w-0"><div class="text-xs font-bold truncate">${esc(b.title)}</div><div class="text-[10px] text-slate-400 truncate">${esc(getHost(b.url))}</div></div>
+          </a>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+            <span class="text-[10px] text-slate-400 font-semibold">${esc(b.category)}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-lcopy="${esc(b.url)}" class="p-1 text-slate-400 hover:text-indigo-500"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+              <button type="button" data-ldel="${b.id}" class="p-1 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+        </div>`).join('') : '<p class="col-span-full text-xs text-slate-400 text-center py-6">No links saved yet.</p>';
+
+      const nList = activeItems(state.notes);
+      $('notes-grid').innerHTML = nList.length ? nList.map((n) => `
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-2.5">
+          <div><div class="text-xs font-bold">${esc(n.title)}</div><p class="text-xs text-slate-500 dark:text-slate-300 whitespace-pre-wrap mt-1.5 max-h-40 overflow-y-auto">${esc(n.content)}</p></div>
+          <div class="flex justify-end gap-1 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button type="button" data-ncopy="${n.id}" class="p-1 text-slate-400 hover:text-indigo-500"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+            <button type="button" data-ndel="${n.id}" class="p-1 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>`).join('') : '<p class="col-span-full text-xs text-slate-400 text-center py-6">No notes saved yet.</p>';
+
+      const rList = activeItems(state.reminders);
+      $('reminders-list').innerHTML = rList.length ? rList.map((r) => `
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 ${r.is_done ? 'opacity-60' : ''}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" data-rtog="${r.id}" class="w-5 h-5 rounded border flex items-center justify-center ${r.is_done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-400'}">${r.is_done ? '✓' : ''}</button>
+            <div class="min-w-0"><div class="text-xs font-bold ${r.is_done ? 'line-through' : ''}">${esc(r.title)}</div><div class="text-[10px] text-slate-400">${esc(r.priority || 'medium')} ${r.due_date ? '• ' + esc(r.due_date) : ''}</div></div>
+          </div>
+          <button type="button" data-rdel="${r.id}" class="p-1 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-6">No reminders yet.</p>';
+    }
+
+    $('category-pills').addEventListener('click', (e) => { const b = e.target.closest('[data-lcat]'); if (b) { state.linkCat = b.getAttribute('data-lcat'); renderCoreVault(); refreshIcons(); } });
+    $('form-link').addEventListener('submit', async (e) => { e.preventDefault(); if (state.offlineMode) return; const { error } = await sb.from('bookmarks').insert({ title: $('link-title').value.trim(), url: normalizeUrl($('link-url').value), category: $('link-cat').value.trim() || 'General', description: $('link-desc').value.trim(), is_pinned: $('link-pin').checked }); if (error) showToast(error.message, 'error'); else { closeModal('modal-link'); showToast('Link saved!', 'success'); await loadAllData(); } });
+    $('form-note').addEventListener('submit', async (e) => { e.preventDefault(); if (state.offlineMode) return; const { error } = await sb.from('notes').insert({ title: $('note-title').value.trim(), content: $('note-content').value.trim(), color: $('note-color').value, is_pinned: $('note-pin').checked }); if (error) showToast(error.message, 'error'); else { closeModal('modal-note'); showToast('Note saved!', 'success'); await loadAllData(); } });
+    $('form-rem').addEventListener('submit', async (e) => { e.preventDefault(); if (state.offlineMode) return; const { error } = await sb.from('reminders').insert({ title: $('rem-title').value.trim(), due_date: $('rem-date').value || null, priority: $('rem-prio').value }); if (error) showToast(error.message, 'error'); else { closeModal('modal-rem'); showToast('Reminder saved!', 'success'); await loadAllData(); } });
+    $('links-grid').addEventListener('click', (e) => { const c = e.target.closest('[data-lcopy]'); if (c) copyText(c.getAttribute('data-lcopy'), 'URL copied!'); const d = e.target.closest('[data-ldel]'); if (d) softDelete('bookmarks', d.getAttribute('data-ldel'), 'Link'); });
+    $('notes-grid').addEventListener('click', (e) => { const c = e.target.closest('[data-ncopy]'); if (c) { const n = state.notes.find((x) => x.id === c.getAttribute('data-ncopy')); if (n) copyText(`${n.title}\n${n.content}`, 'Note copied!'); } const d = e.target.closest('[data-ndel]'); if (d) softDelete('notes', d.getAttribute('data-ndel'), 'Note'); });
+    $('reminders-list').addEventListener('click', async (e) => { const t = e.target.closest('[data-rtog]'); if (t && !state.offlineMode) { const r = state.reminders.find((x) => x.id === t.getAttribute('data-rtog')); if (r) { await sb.from('reminders').update({ is_done: !r.is_done }).eq('id', r.id); await loadAllData(); } } const d = e.target.closest('[data-rdel]'); if (d) softDelete('reminders', d.getAttribute('data-rdel'), 'Reminder'); });
+
+    // =========================================================================
+    // RECYCLE BIN (SOFT DELETE RESTORE / PERMANENT DELETE)
+    // =========================================================================
+    function renderTrash() {
+      const buckets = [
+        { tbl: 'tada_entries', tag: 'TA/DA', items: state.tada.filter((x) => x.deleted_at).map((x) => ({ id: x.id, label: `${x.travel_date}: ${x.from_place} → ${x.to_place}` })) },
+        { tbl: 'expenses', tag: 'Expense', items: state.expenses.filter((x) => x.deleted_at).map((x) => ({ id: x.id, label: `${x.category} ₹${x.amount}` })) },
+        { tbl: 'youtube_videos', tag: 'YouTube', items: state.youtube.filter((x) => x.deleted_at).map((x) => ({ id: x.id, label: x.title })) },
+        { tbl: 'exam_subjects', tag: 'Exam', items: state.subjects.filter((x) => x.deleted_at).map((x) => ({ id: x.id, label: x.subject_name })) },
+        { tbl: 'exam_logs', tag: 'Mock', items: state.examLogs.filter((x) => x.deleted_at).map((x) => ({ id: x.id, label: x.title })) },
+        { tbl: 'vault_documents', tag: 'Doc', items: state.docs.filter((x) => x.deleted_at).map((x) => ({ id: x.id, label: x.title })) },
+        { tbl: 'quick_info', tag: 'Quick Info', items: state.quickInfo.filter((x) => x.deleted_at).map((x) => ({ id: x.id, label: x.label })) },
+        { tbl: 'bookmarks', tag: 'Link', items: state.bookmarks.filter((x) => x.deleted_at).map((x) => ({ id: x.id, label: x.title })) },
+        { tbl: 'notes', tag: 'Note', items: state.notes.filter((x) => x.deleted_at).map((x) => ({ id: x.id, label: x.title })) },
+        { tbl: 'reminders', tag: 'Reminder', items: state.reminders.filter((x) => x.deleted_at).map((x) => ({ id: x.id, label: x.title })) }
+      ];
+      const all = buckets.flatMap((b) => b.items.map((i) => ({ ...i, tbl: b.tbl, tag: b.tag })));
+      $('trash-badge').textContent = all.length;
+      $('trash-badge').classList.toggle('hidden', all.length === 0);
+
+      $('trash-list').innerHTML = all.length ? all.map((t) => `
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div class="min-w-0"><span class="text-[10px] font-bold uppercase text-rose-500">${t.tag}</span><div class="text-xs font-bold truncate">${esc(t.label)}</div></div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-restore-tbl="${t.tbl}" data-restore-id="${t.id}" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">Restore</button>
+            <button type="button" data-purge-tbl="${t.tbl}" data-purge-id="${t.id}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold">Delete Forever</button>
+          </div>
+        </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-8">Recycle Bin is empty.</p>';
+    }
+    $('trash-list').addEventListener('click', async (e) => {
+      const rb = e.target.closest('[data-restore-id]');
+      if (rb && !state.offlineMode) {
+        await sb.from(rb.getAttribute('data-restore-tbl')).update({ deleted_at: null }).eq('id', rb.getAttribute('data-restore-id'));
+        showToast('Restored successfully!', 'success'); await loadAllData();
+      }
+      const pb = e.target.closest('[data-purge-id]');
+      if (pb && !state.offlineMode) {
+        askConfirm('Permanently delete this item? This cannot be undone.', async () => {
+          await sb.from(pb.getAttribute('data-purge-tbl')).delete().eq('id', pb.getAttribute('data-purge-id'));
+          showToast('Deleted permanently'); await loadAllData();
+        });
+      }
+    });
+
+    // =========================================================================
+    // DEVICES & SECURITY ACTIVITY LOGS
+    // =========================================================================
+    $('btn-open-devices').addEventListener('click', () => { openModal('modal-devices'); loadAllData(); });
+    function renderDevicesAndLogs() {
+      const myId = getDeviceId();
+      $('devices-list').innerHTML = state.devices.map((d) => `
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-2 text-xs">
+          <div><div class="font-bold">${esc(d.device_name)} ${d.device_id === myId ? '<span class="text-emerald-500">(This)</span>' : ''}</div><div class="text-[10px] text-slate-400">${new Date(d.last_seen).toLocaleString('en-IN')}</div></div>
+          ${d.device_id !== myId ? `<button type="button" data-rm-dev="${esc(d.device_id)}" class="px-2 py-1 rounded bg-rose-500/15 text-rose-500 font-semibold">Remove</button>` : ''}
+        </div>`).join('') || '<p class="text-xs text-slate-400">No devices.</p>';
+
+      $('security-logs-list').innerHTML = state.securityLogs.map((l) => `
+        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
+          <span>${esc(l.action)} (${esc(l.device_name || '')})</span>
+          <span>${new Date(l.created_at).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}</span>
+        </div>`).join('') || '<p class="text-slate-400">No logs yet.</p>';
+    }
+    $('devices-list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-rm-dev]');
+      if (b && !state.offlineMode) askConfirm('Remove this device?', async () => { await sb.from('active_devices').delete().eq('device_id', b.getAttribute('data-rm-dev')); showToast('Device removed'); await loadAllData(); });
+    });
+
+    // =========================================================================
+    // 3-LAYER BACKUP (PDF + JSON + EXCEL CSV)
+    // =========================================================================
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      safeSet('my_vault_last_backup', todayIso());
+      $('home-last-backup').textContent = `${todayIso()} • Safe`;
+    }
+
+    function exportTaDaCsv() {
+      const rows = activeItems(state.tada).filter((x) => state.tadaMonth === 'All' || (x.travel_date||'').startsWith(state.tadaMonth));
+      const lines = ['Date,Time,From,To,Duty,KM,TA,DA,Total,Extra Info', ...rows.map((r) =>
+        `${r.travel_date},"${(r.travel_time||'').replace(/"/g,'""')}","${r.from_place.replace(/"/g,'""')}","${r.to_place.replace(/"/g,'""')}","${r.duty.replace(/"/g,'""')}",${r.km||0},${r.ta_amount||0},${r.da_amount||0},${Number(r.ta_amount||0)+Number(r.da_amount||0)},"${(r.extra_info||'').replace(/"/g,'""')}"`
+      )];
+      downloadBlob(lines.join('\n'), `MJ_Yaduvanshi_TADA_${state.tadaMonth}_${todayIso()}.csv`, 'text/csv');
+      showToast('TA/DA Excel (CSV) downloaded!', 'success');
+    }
+
+    function exportExpCsv() {
+      const rows = activeItems(state.expenses);
+      const lines = ['Date,Type,Category,Amount,Note', ...rows.map((r) => `${r.entry_date},${r.entry_type},"${r.category.replace(/"/g,'""')}",${r.amount||0},"${(r.note||'').replace(/"/g,'""')}"`)];
+      downloadBlob(lines.join('\n'), `MJ_Yaduvanshi_Expenses_${todayIso()}.csv`, 'text/csv');
+      showToast('Expenses CSV downloaded!', 'success');
+    }
+
+    function exportTaDaClaimPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) { showToast('PDF library loading — try again in a second', 'error'); return; }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const rows = activeItems(state.tada).filter((x) => state.tadaMonth === 'All' || (x.travel_date||'').startsWith(state.tadaMonth));
+      const totTa = rows.reduce((a, r) => a + Number(r.ta_amount||0), 0);
+      const totDa = rows.reduce((a, r) => a + Number(r.da_amount||0), 0);
+      const totKm = rows.reduce((a, r) => a + Number(r.km||0), 0);
+      doc.setFontSize(15); doc.text(`MJ Yaduvanshi — TA/DA Claim Sheet (${state.tadaMonth})`, 14, 16);
+      doc.setFontSize(10); doc.text(`Generated: ${todayIso()}  |  Total KM: ${totKm}  |  TA: Rs.${totTa}  |  DA: Rs.${totDa}  |  Grand Total: Rs.${totTa + totDa}`, 14, 23);
+      doc.autoTable({
+        startY: 28,
+        head: [['Date', 'Time', 'Route (From -> To)', 'Duty', 'KM', 'TA', 'DA', 'Total']],
+        body: rows.map((r) => [r.travel_date, r.travel_time || '-', `${r.from_place} -> ${r.to_place}`, r.duty, r.km||0, r.ta_amount||0, r.da_amount||0, Number(r.ta_amount||0)+Number(r.da_amount||0)]),
+        styles: { fontSize: 8 }
+      });
+      doc.save(`MJ_Yaduvanshi_TADA_Claim_${state.tadaMonth}.pdf`);
+      safeSet('my_vault_last_backup', todayIso());
+      showToast('Monthly TA/DA Claim PDF downloaded!', 'success');
+    }
+
+    function exportFullPdfBackup() {
+      if (!window.jspdf || !window.jspdf.jsPDF) { showToast('PDF library not ready', 'error'); return; }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(16); doc.text('MJ Yaduvanshi — Complete Private Vault Backup', 14, 16);
+      doc.setFontSize(9); doc.text(`Backup Date: ${new Date().toLocaleString('en-IN')}`, 14, 22);
+
+      let y = 28;
+      const addSection = (title, head, body) => {
+        if (!body.length) return;
+        doc.setFontSize(11); doc.text(title, 14, y);
+        doc.autoTable({ startY: y + 3, head: [head], body, styles: { fontSize: 8 }, margin: { bottom: 12 } });
+        y = doc.lastAutoTable.finalY + 10;
+        if (y > 265) { doc.addPage(); y = 18; }
+      };
+
+      addSection('1. TA / DA Travel Allowance', ['Date','Route','Duty','KM','TA','DA','Total'], activeItems(state.tada).map((r) => [r.travel_date, `${r.from_place} -> ${r.to_place}`, r.duty, r.km||0, r.ta_amount||0, r.da_amount||0, Number(r.ta_amount||0)+Number(r.da_amount||0)]));
+      addSection('2. Personal Expenses & Savings', ['Date','Type','Category','Amount','Note'], activeItems(state.expenses).map((r) => [r.entry_date, r.entry_type, r.category, r.amount||0, r.note||'']));
+      addSection('3. YouTube Channel Hub', ['Status','Title','Topic','Script'], activeItems(state.youtube).map((v) => [v.status, v.title, v.topic||'', (v.script||'').slice(0, 180)]));
+      addSection('4. Exam Preparation Journey', ['Exam','Subject','Progress','Notes'], activeItems(state.subjects).map((s) => [s.exam_name, s.subject_name, `${s.progress}%`, s.notes||'']));
+      addSection('5. Useful Links', ['Title','Category','URL'], activeItems(state.bookmarks).map((b) => [b.title, b.category, b.url]));
+      addSection('6. Personal Notes', ['Title','Content'], activeItems(state.notes).map((n) => [n.title, (n.content||'').slice(0, 220)]));
+      addSection('7. Quick Info Cards', ['Label','Category','Value','Note'], activeItems(state.quickInfo).map((q) => [q.label, q.category, q.info_value, q.note||'']));
+
+      doc.save(`MJ_Yaduvanshi_Full_Backup_${todayIso()}.pdf`);
+      safeSet('my_vault_last_backup', todayIso());
+      $('home-last-backup').textContent = `${todayIso()} • Safe`;
+      showToast('Complete PDF Backup downloaded!', 'success');
+    }
+
+    function exportFullJsonBackup() {
+      const payload = {
+        exported_at: new Date().toISOString(),
+        owner: 'MJ Yaduvanshi',
+        bookmarks: activeItems(state.bookmarks), notes: activeItems(state.notes), reminders: activeItems(state.reminders),
+        tada: activeItems(state.tada), expenses: activeItems(state.expenses), youtube: activeItems(state.youtube),
+        subjects: activeItems(state.subjects), examLogs: activeItems(state.examLogs), quickInfo: activeItems(state.quickInfo), docs: activeItems(state.docs)
+      };
+      downloadBlob(JSON.stringify(payload, null, 2), `MJ_Yaduvanshi_Full_Backup_${todayIso()}.json`, 'application/json');
+      showToast('Full JSON Backup downloaded!', 'success');
+    }
+
+    $('btn-tada-csv').addEventListener('click', exportTaDaCsv);
+    $('btn-backup-tada-csv').addEventListener('click', exportTaDaCsv);
+    $('btn-exp-csv').addEventListener('click', exportExpCsv);
+    $('btn-backup-exp-csv').addEventListener('click', exportExpCsv);
+    $('btn-tada-pdf').addEventListener('click', exportTaDaClaimPdf);
+    $('btn-backup-full-pdf').addEventListener('click', exportFullPdfBackup);
+    $('btn-backup-full-json').addEventListener('click', exportFullJsonBackup);
+
+    // =========================================================================
+    // AI VOICE ENTRY (WEB SPEECH API + OPTIONAL GEMINI API + LOCAL FALLBACK)
+    // =========================================================================
+    let recognition = null;
+    $('btn-ai-voice-fab').addEventListener('click', () => {
+      $('ai-draft-box').classList.add('hidden');
+      state.pendingAiDraft = null;
+      openModal('modal-ai-voice');
+    });
+
+    $('btn-start-mic').addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('Voice mic not supported in this browser — type directly below.', 'error'); return; }
+      if (recognition) { try { recognition.stop(); } catch (e) {} }
+      recognition = new SR();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      $('btn-start-mic').classList.add('mic-listening');
+      $('mic-btn-label').textContent = 'Listening... Speak now';
+
+      recognition.onresult = (ev) => {
+        const txt = ev.results[0][0].transcript;
+        $('ai-voice-transcript').value = txt;
+        $('btn-start-mic').classList.remove('mic-listening');
+        $('mic-btn-label').textContent = 'Tap & Speak (Hindi / Hinglish)';
+      };
+      recognition.onerror = () => {
+        $('btn-start-mic').classList.remove('mic-listening');
+        $('mic-btn-label').textContent = 'Tap & Speak (Hindi / Hinglish)';
+        showToast('Mic stopped. You can retry or type.', 'info');
+      };
+      recognition.onend = () => {
+        $('btn-start-mic').classList.remove('mic-listening');
+        $('mic-btn-label').textContent = 'Tap & Speak (Hindi / Hinglish)';
+      };
+      recognition.start();
+    });
+
+    function localParseVoice(text) {
+      const low = text.toLowerCase();
+      if (/ta\s*da|travel|duty|allowance|ड्यूटी|ट्रैवल/i.test(low)) {
+        const kmM = text.match(/(\d+(?:\.\d+)?)\s*(?:km|किलोमीटर)/i);
+        const taM = text.match(/ta\s*[:=]?\s*(\d+)/i);
+        const daM = text.match(/da\s*[:=]?\s*(\d+)/i);
+        const routeM = text.match(/([a-zA-Z\u0900-\u097F0-9 ]{2,25})\s+(?:se|to|से)\s+([a-zA-Z\u0900-\u097F0-9 ]{2,25})(?:\s+tak|\s+तक)?/i);
+        return {
+          section: 'tada', engine: 'Local Smart Parser (Offline Safe)',
+          data: {
+            travel_date: todayIso() < '2027-01-01' ? '2027-01-01' : todayIso(),
+            travel_time: '', from_place: routeM ? routeM[1].trim() : 'Start', to_place: routeM ? routeM[2].trim() : 'Destination',
+            duty: 'Official Duty', km: kmM ? Number(kmM[1]) : 0, ta_amount: taM ? Number(taM[1]) : 0, da_amount: daM ? Number(daM[1]) : 0, extra_info: text
+          }
+        };
+      }
+      if (/expense|kharch|खर्च|spent|paid|saving|income/i.test(low)) {
+        const amtM = text.match(/(\d+)/);
+        return {
+          section: 'expenses', engine: 'Local Smart Parser',
+          data: { entry_date: todayIso(), entry_type: /income|salary/i.test(low) ? 'income' : /saving|sip/i.test(low) ? 'saving' : 'expense', category: 'General', amount: amtM ? Number(amtM[1]) : 0, note: text }
+        };
+      }
+      if (/youtube|video|script|यूट्यूब|वीडियो/i.test(low)) {
+        return { section: 'youtube', engine: 'Local Smart Parser', data: { title: text.slice(0, 80), topic: 'Voice Idea', status: 'Next Topic', script: text } };
+      }
+      if (/remind|याद|reminder/i.test(low)) {
+        return { section: 'reminders', engine: 'Local Smart Parser', data: { title: text, due_date: todayIso(), priority: 'medium' } };
+      }
+      return { section: 'notes', engine: 'Local Smart Parser', data: { title: text.slice(0, 40), content: text, color: 'default', is_pinned: false } };
+    }
+
+    async function geminiParseVoice(text, apiKey) {
+      const prompt = `Extract a single structured JSON object from this Hindi/Hinglish voice command for a personal vault. Today is ${todayIso()}. Return ONLY raw JSON (no markdown) matching one of:
+1) {"section":"tada","data":{"travel_date":"YYYY-MM-DD","travel_time":"string","from_place":"string","to_place":"string","duty":"string","km":0,"ta_amount":0,"da_amount":0,"extra_info":"string"}}
+2) {"section":"expenses","data":{"entry_date":"YYYY-MM-DD","entry_type":"expense|income|saving","category":"string","amount":0,"note":"string"}}
+3) {"section":"youtube","data":{"title":"string","topic":"string","status":"Next Topic","script":"string"}}
+4) {"section":"reminders","data":{"title":"string","due_date":"YYYY-MM-DD","priority":"medium"}}
+5) {"section":"notes","data":{"title":"string","content":"string","color":"default","is_pinned":false}}
+Command: ${text}`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) throw new Error('Gemini API error');
+      const json = await res.json();
+      const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const clean = raw.replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(clean);
+      parsed.engine = 'Gemini AI (Draft Only)';
+      return parsed;
+    }
+
+    $('btn-parse-voice').addEventListener('click', async () => {
+      const txt = $('ai-voice-transcript').value.trim();
+      if (!txt) { showToast('Please speak or type first.'); return; }
+      const btn = $('btn-parse-voice'); btn.disabled = true; btn.textContent = 'Analyzing...';
+      let result = null;
+      const aiOn = safeGet('my_vault_ai_enabled') === 'true';
+      const key = safeGet('my_vault_gemini_key') || '';
+      if (aiOn && key) {
+        try { result = await geminiParseVoice(txt, key); }
+        catch (e) { result = localParseVoice(txt); showToast('Gemini unavailable — used local parser', 'info'); }
+      } else {
+        result = localParseVoice(txt);
+      }
+      btn.disabled = false; btn.textContent = 'Understand & Draft Entry';
+      state.pendingAiDraft = result;
+      $('ai-draft-section-badge').textContent = result.section;
+      $('ai-draft-engine').textContent = result.engine;
+      $('ai-draft-fields').innerHTML = Object.entries(result.data).map(([k, v]) => `<div><span class="font-bold capitalize text-slate-500">${esc(k.replace(/_/g,' '))}:</span> <span>${esc(v)}</span></div>`).join('');
+      $('ai-draft-box').classList.remove('hidden');
+    });
+
+    $('btn-confirm-ai-save').addEventListener('click', async () => {
+      if (!state.pendingAiDraft || state.offlineMode) return;
+      const { section, data } = state.pendingAiDraft;
+      const tableMap = { tada: 'tada_entries', expenses: 'expenses', youtube: 'youtube_videos', reminders: 'reminders', notes: 'notes' };
+      const tbl = tableMap[section];
+      if (!tbl) return;
+      const { error } = await sb.from(tbl).insert(data);
+      if (error) showToast('Save failed: ' + error.message, 'error');
+      else {
+        closeModal('modal-ai-voice');
+        $('ai-voice-transcript').value = '';
+        showToast(`Saved to ${section.toUpperCase()}!`, 'success');
+        await loadAllData();
+      }
+    });
+
+    // Boot
+    checkSessionAndBoot();
+  </script>
+</body>
+</html>
